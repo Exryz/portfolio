@@ -104,6 +104,9 @@ export default function DocExtractSandboxPage() {
             <Link href="/sandboxes/rag" className="hover:text-[#f3f1ea] transition-colors">
               RAG Sandbox
             </Link>
+            <Link href="/projects/docextract" className="hover:text-[#f3f1ea] transition-colors">
+              Architecture
+            </Link>
             <a
               href="https://github.com/Exryz/docextract"
               target="_blank"

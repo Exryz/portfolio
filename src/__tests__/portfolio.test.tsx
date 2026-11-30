@@ -70,6 +70,8 @@ describe("HomePage", () => {
     expect(links).toContain("https://github.com/Exryz/docextract");
     expect(links).toContain("/sandboxes/rag");
     expect(links).toContain("/sandboxes/docextract");
+    expect(links).toContain("/projects/helpdesk-agent");
+    expect(links).toContain("/projects/docextract");
   });
 
   it("supports interactive scenario switching, repair patch toggle, and bbox review toggle", () => {

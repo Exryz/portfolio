@@ -93,6 +93,9 @@ export default function RagSandboxPage() {
             <Link href="/sandboxes/docextract" className="hover:text-[#f3f1ea] transition-colors">
               DocExtract Sandbox
             </Link>
+            <Link href="/projects/helpdesk-agent" className="hover:text-[#f3f1ea] transition-colors">
+              Architecture
+            </Link>
             <a
               href="https://github.com/Exryz/helpdesk-agent"
               target="_blank"
