@@ -219,11 +219,18 @@ export default function HomePage() {
                     </div>
 
                     <div className="mt-4 flex flex-wrap items-center gap-5">
+                      <Link
+                        href={`/projects/${project.id}`}
+                        className="btn-press inline-flex items-center gap-1.5 text-[15px] font-medium text-[#f3f1ea] hover:text-[#7ab8d6]"
+                      >
+                        <span>Architecture deep dive</span>
+                        <ArrowRight className="h-4 w-4 text-[#c9a66b]" aria-hidden="true" />
+                      </Link>
                       <a
                         href={project.repoUrl}
                         target="_blank"
                         rel="noreferrer"
-                        className="btn-press inline-flex items-center gap-1.5 text-[15px] font-medium text-[#f3f1ea] hover:text-[#7ab8d6]"
+                        className="btn-press inline-flex items-center gap-1.5 text-[15px] font-medium text-[#9498a1] hover:text-[#f3f1ea]"
                       >
                         <span>Inspect repository</span>
                         <ArrowUpRight className="h-4 w-4 text-[#c9a66b]" aria-hidden="true" />
@@ -331,6 +338,16 @@ export default function HomePage() {
                 <li>
                   <Link href="/sandboxes/docextract" className="hover:text-[#f3f1ea] transition-colors">
                     DocExtract Validator Sandbox
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/projects/helpdesk-agent" className="hover:text-[#f3f1ea] transition-colors">
+                    helpdesk-agent Case Study
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/projects/docextract" className="hover:text-[#f3f1ea] transition-colors">
+                    docextract Case Study
                   </Link>
                 </li>
               </ul>

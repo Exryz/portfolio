@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Fraunces, Instrument_Sans, JetBrains_Mono } from "next/font/google";
 import type { ReactNode } from "react";
+import { SITE_NAME, SITE_URL } from "@/lib/site-config";
 import "./globals.css";
 
 const fraunces = Fraunces({
@@ -22,9 +23,24 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Exeryze — AI/ML Engineer Portfolio",
+  metadataBase: new URL(SITE_URL),
+  title: `${SITE_NAME} — AI/ML Engineer Portfolio`,
   description:
     "Interactive AI/ML engineering portfolio for Exeryze showcasing grounded RAG + MCP agents (helpdesk-agent) and verified Document AI pipelines (docextract).",
+  openGraph: {
+    type: "website",
+    siteName: SITE_NAME,
+    title: `${SITE_NAME} — AI/ML Engineer Portfolio`,
+    description:
+      "Grounded RAG + stdio MCP support automation (helpdesk-agent) and deterministic Document AI validation pipelines (docextract).",
+    url: SITE_URL,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `${SITE_NAME} — AI/ML Engineer Portfolio`,
+    description:
+      "Interactive RAG + MCP and Document AI sandboxes backed by verified evaluation ledgers.",
+  },
 };
 
 export default function RootLayout({
