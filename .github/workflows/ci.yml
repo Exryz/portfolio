@@ -29,3 +29,6 @@ jobs:
 
       - name: Build production Next.js bundle
         run: npm run build
+
+      - name: Run production E2E smoke tests
+        run: npm run test:e2e

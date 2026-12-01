@@ -68,7 +68,7 @@ export default function DocExtractSandboxPage() {
         </div>
       </header>
 
-      <main className="pt-28 pb-20">
+      <main id="main-content" className="pt-28 pb-20">
         <div className="wrap space-y-10">
           <div className="max-w-3xl" data-enter>
             <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-white/15 bg-[#14161c] px-3.5 py-1 text-xs font-medium text-[#f3f1ea]">
