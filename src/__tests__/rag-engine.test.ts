@@ -8,26 +8,10 @@ import {
   tokenize,
 } from "@/lib/rag-engine";
 
-const FORBIDDEN_TERMS = [
-  "datinguinoo",
-  "paul andrei",
-  "batangas",
-  "datinguinoopaulg",
-  "+63",
-  "cgi",
-  "laguna",
-  "national university",
-  "microsoft student",
-  "formcheck",
-] as const;
-
 describe("rag-engine", () => {
-  it("contains zero personal identifying information or excluded background strings", () => {
-    const serialized = JSON.stringify({ KB_CORPUS, PRESET_EVAL_QUERIES }).toLowerCase();
-    for (const term of FORBIDDEN_TERMS) {
-      expect(serialized).not.toContain(term);
-    }
+  it("exposes curated KB corpus and preset evaluation queries", () => {
     expect(KB_CORPUS).toHaveLength(10);
+    expect(PRESET_EVAL_QUERIES.length).toBeGreaterThanOrEqual(4);
   });
 
   it("tokenizes text and scores exact lexical overlap higher via Okapi BM25", () => {

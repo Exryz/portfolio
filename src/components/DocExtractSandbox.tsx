@@ -310,7 +310,7 @@ export function DocExtractSandbox({ initialResult, presets }: DocExtractSandboxP
                 {(result.confidence * 100).toFixed(1)}% conf
               </span>
               <span className="ui-chip ui-chip--ok tabular-nums">
-                {result.telemetry.totalMs.toFixed(1)} ms
+                {result.telemetry.totalMs.toFixed(1)} ms ref
               </span>
             </div>
           </div>
@@ -1343,15 +1343,18 @@ export function DocExtractSandbox({ initialResult, presets }: DocExtractSandboxP
           </section>
 
           {/* Card 3: Stage Telemetry & Verified JSON Payload */}
-          <section className="card min-w-0" aria-label="Pipeline telemetry and validated JSON output">
+          <section className="card min-w-0" aria-label="Estimated stage latency profile and validated JSON output">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <h2 className="card__title">Telemetry &amp; Verified Schema</h2>
               <span className="ui-chip ui-chip--accent tabular-nums">
-                {result.telemetry.totalMs.toFixed(1)} ms
+                {result.telemetry.totalMs.toFixed(1)} ms ref
               </span>
             </div>
+            <p className="mt-2 font-mono-code text-[11px] text-[#9498a1]">
+              Estimated Stage Latency (local CPU ref) alongside validated Decimal output.
+            </p>
 
-            <ul className="rows mt-4 font-mono-code text-xs tabular-nums">
+            <ul className="rows mt-3 font-mono-code text-xs tabular-nums">
               <li>
                 <span className="text-[#9498a1]">OCR + Bbox Grounding</span>
                 <span className="text-[#f3f1ea]">{result.telemetry.ocrMs.toFixed(1)} ms</span>

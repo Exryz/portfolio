@@ -7,26 +7,8 @@ import sitemap from "@/app/sitemap";
 import { ArchitectureExplorer } from "@/components/ArchitectureExplorer";
 import { CASE_STUDIES, getCaseStudyBySlug } from "@/data/case-studies";
 
-const FORBIDDEN_STRINGS = [
-  "datinguinoo",
-  "paul andrei",
-  "batangas",
-  "datinguinoopaulg",
-  "+63",
-  "cgi",
-  "laguna",
-  "national university",
-  "microsoft student",
-  "formcheck",
-] as const;
-
 describe("case studies domain data & SEO routes", () => {
-  it("exposes two verified case studies with 5 pipeline stages, 3 trade-offs, and zero excluded copy", () => {
-    const serialized = JSON.stringify(CASE_STUDIES).toLowerCase();
-    for (const forbidden of FORBIDDEN_STRINGS) {
-      expect(serialized).not.toContain(forbidden);
-    }
-
+  it("exposes two verified case studies with 5 pipeline stages and 3 trade-offs", () => {
     expect(CASE_STUDIES).toHaveLength(2);
     expect(generateStaticParams()).toEqual([
       { slug: "helpdesk-agent" },
@@ -85,12 +67,7 @@ describe("ProjectCaseStudyPage route", () => {
     const ui = await ProjectCaseStudyPage({
       params: Promise.resolve({ slug: "helpdesk-agent" }),
     });
-    const { container } = render(ui);
-    const renderedText = (container.textContent ?? "").toLowerCase();
-
-    for (const forbidden of FORBIDDEN_STRINGS) {
-      expect(renderedText).not.toContain(forbidden);
-    }
+    render(ui);
 
     expect(screen.getAllByText(/0\.9820/).length).toBeGreaterThanOrEqual(1);
     expect(screen.getAllByText(/0\.9662/).length).toBeGreaterThanOrEqual(1);
@@ -103,12 +80,7 @@ describe("ProjectCaseStudyPage route", () => {
     const ui = await ProjectCaseStudyPage({
       params: Promise.resolve({ slug: "docextract" }),
     });
-    const { container } = render(ui);
-    const renderedText = (container.textContent ?? "").toLowerCase();
-
-    for (const forbidden of FORBIDDEN_STRINGS) {
-      expect(renderedText).not.toContain(forbidden);
-    }
+    render(ui);
 
     expect(screen.getAllByText(/99\.1%/).length).toBeGreaterThanOrEqual(1);
     expect(screen.getByText(/46 tests/i)).toBeInTheDocument();

@@ -236,7 +236,7 @@ export const CASE_STUDIES: readonly CaseStudy[] = [
     panelTheme: "sand",
     accentColor: "gold",
     headlineMetrics: [
-      { label: "Field Micro F1", value: "100.0%", note: "24-doc offline synthetic eval" },
+      { label: "Clean Auto-Approval", value: "100.0%", note: "9/9 clean synthetic docs" },
       { label: "Fault Catch Rate", value: "100.0%", note: "15/15 fault-injected docs" },
       { label: "Bbox Grounding", value: "99.1%", note: "14.9 ms mean offline eval" },
       { label: "Quality Gate", value: "46 tests", note: "pytest + mypy --strict" },
@@ -326,7 +326,7 @@ export const CASE_STUDIES: readonly CaseStudy[] = [
       "Offline benchmark using ScriptedLLM (14.9 ms mean latency) to isolate OCR grounding, rule engine precision, and fault catching.",
     benchmarkColumns: [
       "Document Layout / Slice",
-      "Field Micro F1",
+      "Clean Auto-Approve",
       "Bbox Grounding",
       "Fault Catch",
       "Verification Notes",
@@ -361,7 +361,7 @@ export const CASE_STUDIES: readonly CaseStudy[] = [
         title: "Offline Deterministic Eval Scope (ScriptedLLM)",
         decision: "Keep CI benchmarks offline via ScriptedLLM paired with Faker/Pillow synthetic fault injection.",
         tradeoff:
-          "100.0% Field Micro F1 validates extraction repair, bounding-box mapping, and deterministic fault rules rather than live third-party VLM hallucination rates.",
+          "Offline ScriptedLLM runs verify deterministic repair loops, bbox grounding, and fault rules rather than live third-party VLM extraction accuracy.",
         mitigation:
           "Explicitly labeled as an offline synthetic benchmark in portfolio ledgers while live API/VLM runs stay configurable through LiteLLM.",
       },

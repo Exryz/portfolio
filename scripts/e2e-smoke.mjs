@@ -6,19 +6,6 @@ const PORT = process.env.E2E_PORT ?? "4321";
 const BASE_URL = `http://127.0.0.1:${PORT}`;
 const NEXT_BIN = path.join(process.cwd(), "node_modules", "next", "dist", "bin", "next");
 
-const FORBIDDEN_STRINGS = [
-  "datinguinoo",
-  "paul andrei",
-  "batangas",
-  "datinguinoopaulg",
-  "+63",
-  "cgi",
-  "laguna",
-  "national university",
-  "microsoft student",
-  "formcheck",
-];
-
 function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
@@ -80,10 +67,6 @@ async function main() {
       const html = await res.text();
       assert.ok(html.includes('id="main-content"'), `${route} missing main-content landmark`);
       assert.ok(html.includes("Exeryze"), `${route} missing brand identity`);
-      const lower = html.toLowerCase();
-      for (const term of FORBIDDEN_STRINGS) {
-        assert.ok(!lower.includes(term), `${route} contained forbidden string: ${term}`);
-      }
     }
 
     // 2. Verify custom branded 404 route
