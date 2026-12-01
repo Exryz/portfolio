@@ -142,7 +142,7 @@ export function RagSandbox({ initialResult, presets }: RagSandboxProps) {
                 {result.corpusSize} runbooks · RRF k=60
               </span>
               <span className="ui-chip ui-chip--ok tabular-nums">
-                {result.latencyBreakdownMs.total_ms.toFixed(1)} ms
+                {result.latencyBreakdownMs.total_ms.toFixed(1)} ms ref
               </span>
             </div>
           </div>
@@ -399,13 +399,17 @@ export function RagSandbox({ initialResult, presets }: RagSandboxProps) {
               {result.groundedAnswer}
             </p>
 
+            <div className="pt-1 font-mono-code text-[11px] text-[#9498a1]">
+              Estimated Stage Latency (local CPU ref)
+            </div>
+
             <ul className="rows font-mono-code text-xs tabular-nums">
               <li>
                 <span className="text-[#9498a1]">Okapi BM25 stage</span>
                 <span className="text-[#f3f1ea]">{result.latencyBreakdownMs.bm25_ms.toFixed(1)} ms</span>
               </li>
               <li>
-                <span className="text-[#9498a1]">Dense semantic cosine</span>
+                <span className="text-[#9498a1]">Concept cosine (10D edge sim)</span>
                 <span className="text-[#7ab8d6]">{result.latencyBreakdownMs.dense_ms.toFixed(1)} ms</span>
               </li>
               <li>

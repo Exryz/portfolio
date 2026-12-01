@@ -81,8 +81,8 @@ const HELPDESK_CASES: Record<HelpdeskScenarioId, HelpdeskCase> = {
       "Clear stale MTU clamping (1360 bytes) and re-bind the split-tunnel TLS client certificate under WireGuard adapter settings.",
     metrics: {
       hybrid: { label: "Hybrid + Cross-Encoder Rerank", score: "100.0% Hit@4", mrr: "0.966 MRR", latency: "38 ms" },
-      dense: { label: "Dense Qdrant Vectors", score: "97.3% Hit@4", mrr: "0.982 MRR", latency: "19 ms" },
-      bm25: { label: "BM25 Lexical Baseline", score: "89.2% Hit@4", mrr: "0.812 MRR", latency: "6 ms" },
+      dense: { label: "Dense Qdrant Vectors", score: "100.0% Hit@4", mrr: "0.982 MRR", latency: "19 ms" },
+      bm25: { label: "BM25 Lexical Baseline", score: "100.0% Hit@4", mrr: "0.969 MRR", latency: "6 ms" },
     },
     chunks: [
       { doc: "kb/network/vpn_tls.md § MTU & TLS timeouts", hybridScore: "0.96", denseScore: "0.91", bm25Score: "0.84" },
@@ -99,8 +99,8 @@ const HELPDESK_CASES: Record<HelpdeskScenarioId, HelpdeskCase> = {
       "SMS fallback is disabled for production IAM accounts. Issue a 24-hour hardware WebAuthn bypass token after manager approval.",
     metrics: {
       hybrid: { label: "Hybrid + Cross-Encoder Rerank", score: "100.0% Hit@4", mrr: "0.966 MRR", latency: "35 ms" },
-      dense: { label: "Dense Qdrant Vectors", score: "97.3% Hit@4", mrr: "0.982 MRR", latency: "17 ms" },
-      bm25: { label: "BM25 Lexical Baseline", score: "89.2% Hit@4", mrr: "0.812 MRR", latency: "5 ms" },
+      dense: { label: "Dense Qdrant Vectors", score: "100.0% Hit@4", mrr: "0.982 MRR", latency: "17 ms" },
+      bm25: { label: "BM25 Lexical Baseline", score: "100.0% Hit@4", mrr: "0.969 MRR", latency: "5 ms" },
     },
     chunks: [
       { doc: "kb/identity/okta_mfa_recovery.md § Lost FIDO2 Key", hybridScore: "0.98", denseScore: "0.94", bm25Score: "0.79" },
@@ -117,8 +117,8 @@ const HELPDESK_CASES: Record<HelpdeskScenarioId, HelpdeskCase> = {
       "Throttle background backfill batch size to 2,000 rows/tx and verify wal_receiver_status slots before failing over reads.",
     metrics: {
       hybrid: { label: "Hybrid + Cross-Encoder Rerank", score: "100.0% Hit@4", mrr: "0.966 MRR", latency: "41 ms" },
-      dense: { label: "Dense Qdrant Vectors", score: "97.3% Hit@4", mrr: "0.982 MRR", latency: "20 ms" },
-      bm25: { label: "BM25 Lexical Baseline", score: "89.2% Hit@4", mrr: "0.812 MRR", latency: "7 ms" },
+      dense: { label: "Dense Qdrant Vectors", score: "100.0% Hit@4", mrr: "0.982 MRR", latency: "20 ms" },
+      bm25: { label: "BM25 Lexical Baseline", score: "100.0% Hit@4", mrr: "0.969 MRR", latency: "7 ms" },
     },
     chunks: [
       { doc: "kb/database/postgres_replica.md § WAL lag runbook", hybridScore: "0.95", denseScore: "0.92", bm25Score: "0.81" },
@@ -145,7 +145,7 @@ const DOCEXTRACT_CASES: Record<DocExtractScenarioId, DocExtractCase> = {
   "inv-0419": {
     docName: "INV-2026-0419.pdf",
     faultBanner: "Fault Injected: subtotal_math discrepancy caught deterministically",
-    repairedBanner: "Decimal Validation: 7/7 rules passed (100.0% Field Micro F1)",
+    repairedBanner: "Decimal Validation: 7/7 rules passed (0 errors)",
     targetRule: "subtotal_math",
     faultValue: "− 1,140.00 (OCR '2' -> '1')",
     repairedValue: "+ 1,240.00 (repaired)",
@@ -157,7 +157,7 @@ const DOCEXTRACT_CASES: Record<DocExtractScenarioId, DocExtractCase> = {
   "inv-0422": {
     docName: "INV-2026-0422.pdf",
     faultBanner: "Fault Injected: iban_mod97 checksum failed on transposed digits",
-    repairedBanner: "Decimal Validation: 7/7 rules passed (100.0% Field Micro F1)",
+    repairedBanner: "Decimal Validation: 7/7 rules passed (0 errors)",
     targetRule: "iban_mod97",
     faultValue: "− DE89...0001 (mod-97 = 42 != 1)",
     repairedValue: "+ DE89...0100 (mod-97 = 1 ✓)",
@@ -169,7 +169,7 @@ const DOCEXTRACT_CASES: Record<DocExtractScenarioId, DocExtractCase> = {
   "rec-0891": {
     docName: "REC-2026-0891.png",
     faultBanner: "Fault Injected: invoice_due_date_order earlier than issue date",
-    repairedBanner: "Decimal Validation: 7/7 rules passed (100.0% Field Micro F1)",
+    repairedBanner: "Decimal Validation: 7/7 rules passed (0 errors)",
     targetRule: "invoice_due_date_order",
     faultValue: "− due 2026-09-01 < issued 2026-09-14",
     repairedValue: "+ due 2026-10-14 >= issued 2026-09-14",
@@ -531,7 +531,7 @@ export function BentoFragments() {
                   {patchApplied ? (
                     <>
                       <Check className="h-3 w-3" aria-hidden="true" />
-                      <span>Applied · 100% F1</span>
+                      <span>Applied · 7/7 rules</span>
                     </>
                   ) : (
                     <span>Apply repair patch</span>

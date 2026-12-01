@@ -21,7 +21,7 @@ Interactive Next.js 15 portfolio showcasing grounded RAG + `stdio` MCP automatio
 | System | Verified Benchmark Highlights | Test Suite | Repository |
 | :--- | :--- | :--- | :--- |
 | **helpdesk-agent** | `100.0%` Hit@4 across all modes, `0.9820` Dense MRR, `0.9662` Hybrid Rerank MRR (`37` retrieval queries) | `89` pytest + Chromium Playwright | [Exryz/helpdesk-agent](https://github.com/Exryz/helpdesk-agent) |
-| **docextract** | `100.0%` Field Micro F1 & Fault Catch Rate (offline synthetic eval across `24` docs, `14.9 ms` mean), `99.1%` Bbox Grounding | `46` pytest + `mypy --strict` | [Exryz/docextract](https://github.com/Exryz/docextract) |
+| **docextract** | `100.0%` Fault Catch & Clean Auto-Approval (`24` offline synthetic docs, `14.9 ms` mean), `99.1%` Bbox Grounding | `46` pytest + `mypy --strict` | [Exryz/docextract](https://github.com/Exryz/docextract) |
 
 ## Local Development & Verification
 

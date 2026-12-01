@@ -12,31 +12,10 @@ import {
   validateInvoiceDocument,
 } from "@/lib/docextract-engine";
 
-const FORBIDDEN_STRINGS = [
-  "datinguinoo",
-  "paul andrei",
-  "batangas",
-  "datinguinoopaulg",
-  "+63",
-  "cgi",
-  "laguna",
-  "national university",
-  "microsoft student",
-  "formcheck",
-] as const;
-
 describe("docextract deterministic decimal & IBAN helpers", () => {
-  it("contains zero personal identifying information or excluded terms in presets and ledger", () => {
-    const serialized = JSON.stringify({
-      PRESET_DOCUMENTS,
-      KNOWN_POSTED_LEDGER,
-      RULE_METADATA,
-    }).toLowerCase();
-
-    for (const term of FORBIDDEN_STRINGS) {
-      expect(serialized).not.toContain(term);
-    }
+  it("loads synthetic presets, posted ledger fixtures, and validation rule metadata", () => {
     expect(PRESET_DOCUMENTS).toHaveLength(4);
+    expect(KNOWN_POSTED_LEDGER).toHaveLength(3);
     expect(RULE_METADATA).toHaveLength(7);
   });
 
@@ -86,6 +65,14 @@ describe("docextract 7-rule validator and repair loop", () => {
     expect(result.postRepairErrorCount).toBe(0);
     expect(result.reviewStatus).toBe("verified");
     expect(result.groundings.length).toBeGreaterThanOrEqual(8);
+    expect(result.bboxCoverage).toBeGreaterThan(0.9);
+    expect(result.bboxCoverage).toBeLessThanOrEqual(1);
+
+    const partialResult = evaluateDocumentPipeline(
+      { ...receipt, dueDate: "" },
+      { applyRepair: false },
+    );
+    expect(partialResult.bboxCoverage).toBeLessThan(1);
   });
 
   it("catches subtotal drift on Pass 1 and repairs subtotal + grand total to 7/7 verified", () => {

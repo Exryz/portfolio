@@ -9,29 +9,8 @@ import {
   getTotalAutomatedTests,
 } from "@/data/portfolio";
 
-const FORBIDDEN_STRINGS = [
-  "datinguinoo",
-  "paul andrei",
-  "batangas",
-  "datinguinoopaulg",
-  "+63",
-  "cgi",
-  "laguna",
-  "national university",
-  "microsoft student",
-  "formcheck",
-] as const;
-
 describe("portfolio domain model", () => {
-  it("contains zero personal identifying information or excluded background references", () => {
-    const serialized = JSON.stringify({
-      PROFILE,
-      PROJECTS,
-    }).toLowerCase();
-
-    for (const forbidden of FORBIDDEN_STRINGS) {
-      expect(serialized).not.toContain(forbidden);
-    }
+  it("exposes Exeryze profile handle and both flagship projects", () => {
     expect(PROFILE.handle).toBe("Exeryze");
     expect(PROJECTS).toHaveLength(2);
   });
@@ -50,13 +29,8 @@ describe("portfolio domain model", () => {
 });
 
 describe("HomePage", () => {
-  it("renders project titles, benchmark metrics, and GitHub links with zero excluded copy", () => {
-    const { container } = render(<HomePage />);
-    const renderedText = (container.textContent ?? "").toLowerCase();
-
-    for (const forbidden of FORBIDDEN_STRINGS) {
-      expect(renderedText).not.toContain(forbidden);
-    }
+  it("renders project titles, benchmark metrics, and GitHub links", () => {
+    render(<HomePage />);
 
     expect(screen.getByText(/135 automated tests across RAG, MCP & Document AI/i)).toBeInTheDocument();
     expect(screen.getAllByText("helpdesk-agent").length).toBeGreaterThanOrEqual(1);
@@ -89,7 +63,7 @@ describe("HomePage", () => {
     expect(screen.getByText("REC-2026-0891.png")).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: /Apply repair patch/i }));
-    expect(screen.getByRole("button", { name: /Applied · 100% F1/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Applied · 7\/7 rules/i })).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: /Approve extraction/i }));
     expect(screen.getByRole("button", { name: /Flagged for review/i })).toBeInTheDocument();

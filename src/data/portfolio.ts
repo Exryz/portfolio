@@ -90,7 +90,7 @@ export const PROJECTS: readonly PortfolioProject[] = [
     testCount: 46,
     evalCountLabel: "24 synthetic docs",
     metrics: [
-      { label: "Field Micro F1", value: "100.0%", note: "offline synthetic benchmark" },
+      { label: "Clean Auto-Approval", value: "100.0%", note: "9/9 clean synthetic docs" },
       { label: "Fault Catch Rate", value: "100.0%", note: "offline synthetic benchmark" },
       { label: "Bbox Grounding", value: "99.1%" },
       { label: "Automated Tests", value: "46", note: "pytest + mypy --strict" },

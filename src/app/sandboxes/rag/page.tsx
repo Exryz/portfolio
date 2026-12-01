@@ -73,9 +73,9 @@ export default function RagSandboxPage() {
             </h1>
 
             <p className="mt-4 text-base leading-relaxed text-[#9498a1]">
-              Compare pure lexical Okapi BM25 against dense concept cosine similarity and
-              cross-encoder reranking across 10 curated Northwind Labs runbooks, then inspect the
-              synthesized response and typed MCP tool dispatch payload.
+              Compare pure lexical Okapi BM25 against 10D concept cosine similarity and
+              cross-encoder reranking across 10 curated IT operations runbooks, then inspect the
+              synthesized response, reference CPU latency profile, and typed MCP tool dispatch payload.
             </p>
           </div>
 

@@ -1421,7 +1421,9 @@ export function evaluateDocumentPipeline(
   const penalty =
     postValidation.errorCount * 0.068 + postValidation.warningCount * 0.015;
   const confidence = Number(Math.max(0.5, 0.991 - penalty).toFixed(3));
-  const bboxCoverage = groundings.length > 0 ? 0.991 : 0;
+  const groundedNonEmpty = groundings.filter((g) => g.extractedValue.trim().length > 0).length;
+  const bboxCoverage =
+    groundings.length > 0 ? Number((groundedNonEmpty / groundings.length).toFixed(3)) : 0;
 
   let reviewStatus: "verified" | "repaired" | "needs_review" = "verified";
   if (postValidation.errorCount > 0) {

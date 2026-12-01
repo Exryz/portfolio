@@ -83,7 +83,8 @@ export default function DocExtractSandboxPage() {
             <p className="mt-4 text-base leading-relaxed text-[#9498a1]">
               Inspect OCR bounding-box coordinates across synthetic invoices and thermal receipts,
               edit extracted figures live against 7 exact integer-scaled financial rules and
-              ISO-7064 IBAN mod-97 checks, and step through deterministic validation repair.
+              ISO-7064 IBAN mod-97 checks, and step through deterministic validation repair and
+              local CPU reference stage latencies.
             </p>
           </div>
 
