@@ -7,7 +7,7 @@ export default function HomePage() {
   const totalTests = getTotalAutomatedTests();
 
   return (
-    <div className="min-h-screen bg-[#090a0d] text-[#f3f1ea]">
+    <div id="top" className="min-h-screen bg-[#090a0d] text-[#f3f1ea]">
       <header className="fixed top-0 left-0 right-0 z-30 border-b border-white/10 bg-[#090a0d]/95">
         <div className="wrap flex h-[72px] items-center justify-between gap-4">
           <a
@@ -59,7 +59,7 @@ export default function HomePage() {
         </div>
       </header>
 
-      <main id="top">
+      <main id="main-content">
         {/* Screen 1: Centred Hero + Lit Painterly App Frame */}
         <section className="screen-section pt-[88px] pb-8" aria-labelledby="hero-heading">
           <div className="wrap">

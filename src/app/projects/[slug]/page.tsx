@@ -97,7 +97,7 @@ export default async function ProjectCaseStudyPage({
         </div>
       </header>
 
-      <main className="pt-28 pb-20">
+      <main id="main-content" className="pt-28 pb-20">
         <div className="wrap space-y-12">
           {/* Hero */}
           <section className="max-w-3xl space-y-5" data-enter>

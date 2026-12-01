@@ -57,6 +57,12 @@ export default function RootLayout({
       data-radius="soft"
     >
       <body className="min-h-screen bg-[#090a0d] text-[#f3f1ea] antialiased selection:bg-[#7ab8d6]/25 selection:text-[#f3f1ea]">
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:rounded-lg focus:bg-[#f3f1ea] focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-[#090a0d]"
+        >
+          Skip to main content
+        </a>
         {children}
       </body>
     </html>
