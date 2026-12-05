@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft, Github } from "lucide-react";
 import { DocExtractSandbox } from "@/components/DocExtractSandbox";
+import { SandboxNowPlayingStrip } from "@/components/room/SandboxNowPlayingStrip";
 import { PROFILE } from "@/data/portfolio";
 import { PRESET_DOCUMENTS, evaluateDocumentPipeline } from "@/lib/docextract-engine";
 
@@ -20,23 +21,29 @@ export default function DocExtractSandboxPage() {
   const initialResult = evaluateDocumentPipeline(defaultPreset, { applyRepair: false });
 
   return (
-    <div className="min-h-screen bg-[#090a0d] text-[#f3f1ea]">
-      <header className="fixed top-0 left-0 right-0 z-30 border-b border-white/10 bg-[#090a0d]/95">
-        <div className="wrap flex h-[72px] items-center justify-between gap-4">
-          <div className="flex items-center gap-4 min-w-0">
+    <div className="min-h-screen bg-[var(--bg)] text-[var(--ink)]">
+      <header className="fixed top-0 right-0 left-0 z-30 border-b border-[var(--c-border)] bg-[var(--surface)]/92 backdrop-blur-md">
+        <div className="wrap flex h-[68px] items-center justify-between gap-4">
+          <div className="flex min-w-0 items-center gap-3.5">
             <Link
-              href="/"
-              className="btn-press flex items-center gap-2.5 text-sm font-medium text-[#f3f1ea]"
+              href="/?record=docextract"
+              className="btn-press flex items-center gap-2.5 text-sm font-medium text-[var(--ink)]"
             >
-              <span className="mark-ring" aria-hidden="true" />
+              <img
+                src="/brand/logo.png"
+                alt="Exeryze profile mark"
+                width={28}
+                height={28}
+                className="h-7 w-7 rounded-full border border-[var(--c-border)] bg-white object-cover"
+              />
               <span className="font-display text-xl font-medium tracking-tight">
                 {PROFILE.handle}
               </span>
             </Link>
-            <span className="hidden sm:inline-block text-white/20" aria-hidden="true">
+            <span className="hidden text-[var(--muted)] sm:inline-block" aria-hidden="true">
               /
             </span>
-            <span className="hidden sm:inline-block font-mono-code text-xs text-[#c9a66b] truncate">
+            <span className="hidden truncate font-mono-code text-xs text-[var(--fr-gold)] sm:inline-block">
               sandboxes / docextract
             </span>
           </div>
@@ -44,43 +51,52 @@ export default function DocExtractSandboxPage() {
           <div className="flex items-center gap-2.5 sm:gap-3">
             <Link
               href="/sandboxes/rag"
-              className="btn-press hidden md:inline-flex h-10 items-center rounded-lg border border-white/10 bg-white/[0.03] px-3.5 text-[14px] font-medium text-[#9498a1] hover:text-[#f3f1ea] hover:border-white/20"
+              className="btn-press hidden h-9 items-center rounded-lg border border-[var(--c-border)] bg-[var(--bg)] px-3.5 text-[13.5px] font-medium text-[var(--muted)] hover:border-[var(--fr-accent)] hover:text-[var(--ink)] md:inline-flex"
             >
               RAG Sandbox
             </Link>
             <Link
-              href="/"
-              className="btn-press inline-flex h-10 items-center gap-1.5 rounded-lg border border-white/15 bg-[#14161c] px-4 text-[14px] font-medium text-[#f3f1ea] hover:border-[#c9a66b]/60"
+              href="/?record=docextract"
+              className="btn-press inline-flex h-9 items-center gap-1.5 rounded-lg border border-[var(--c-border)] bg-[var(--bg)] px-3.5 text-[13.5px] font-medium text-[var(--ink)] hover:border-[var(--fr-gold)]"
             >
-              <ArrowLeft className="h-4 w-4 text-[#c9a66b]" aria-hidden="true" />
-              <span>Portfolio</span>
+              <ArrowLeft className="h-3.5 w-3.5 text-[var(--fr-gold)]" aria-hidden="true" />
+              <span>Listening room</span>
             </Link>
             <a
               href="https://github.com/Exryz/docextract"
               target="_blank"
               rel="noreferrer"
-              className="btn-press inline-flex h-10 items-center gap-1.5 rounded-lg bg-[#f3f1ea] px-4 text-[14px] font-medium text-[#090a0d] hover:bg-white"
+              className="btn-press inline-flex h-9 items-center gap-1.5 rounded-lg bg-[var(--ink)] px-3.5 text-[13.5px] font-medium text-[var(--bg)] hover:opacity-90"
             >
-              <Github className="h-4 w-4" aria-hidden="true" />
+              <Github className="h-3.5 w-3.5" aria-hidden="true" />
               <span className="hidden sm:inline">docextract</span>
             </a>
           </div>
         </div>
       </header>
 
-      <main id="main-content" className="pt-28 pb-20">
-        <div className="wrap space-y-10">
+      <main id="main-content" className="pt-24 pb-20">
+        <div className="wrap space-y-8">
+          <SandboxNowPlayingStrip
+            slug="docextract"
+            name="docextract"
+            catalogNo="EX-02"
+          />
+
           <div className="max-w-3xl" data-enter>
-            <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-white/15 bg-[#14161c] px-3.5 py-1 text-xs font-medium text-[#f3f1ea]">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#c9a66b]" aria-hidden="true" />
+            <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-[var(--c-border)] bg-[var(--surface)] px-3.5 py-1 text-xs font-medium text-[var(--ink)]">
+              <span
+                className="h-1.5 w-1.5 rounded-full bg-[var(--fr-gold)]"
+                aria-hidden="true"
+              />
               <span>Live Route Handler · POST /api/sandboxes/docextract</span>
             </div>
 
-            <h1 className="font-display text-4xl font-normal leading-[1.08] text-[#f3f1ea] sm:text-5xl">
+            <h1 className="font-display text-4xl font-normal leading-[1.08] text-[var(--ink)] sm:text-5xl">
               Deterministic Document AI, bbox grounding, and repair loops.
             </h1>
 
-            <p className="mt-4 text-base leading-relaxed text-[#9498a1]">
+            <p className="mt-4 text-base leading-relaxed text-[var(--muted)]">
               Inspect OCR bounding-box coordinates across synthetic invoices and thermal receipts,
               edit extracted figures live against 7 exact integer-scaled financial rules and
               ISO-7064 IBAN mod-97 checks, and step through deterministic validation repair and
@@ -95,24 +111,33 @@ export default function DocExtractSandboxPage() {
         </div>
       </main>
 
-      <footer className="border-t border-white/10 bg-[#060709] py-12">
-        <div className="wrap flex flex-wrap items-center justify-between gap-4 text-[13px] text-[#9498a1]">
+      <footer className="border-t border-[var(--c-border)] bg-[var(--surface)] py-12">
+        <div className="wrap flex flex-wrap items-center justify-between gap-4 text-[13px] text-[var(--muted)]">
           <span>{PROFILE.handle} · Document AI &amp; Financial Validator Sandbox</span>
           <div className="flex flex-wrap items-center gap-5">
-            <Link href="/" className="hover:text-[#f3f1ea] transition-colors">
-              Portfolio
+            <Link
+              href="/?record=docextract"
+              className="transition-colors hover:text-[var(--ink)]"
+            >
+              Listening Wall
             </Link>
-            <Link href="/sandboxes/rag" className="hover:text-[#f3f1ea] transition-colors">
+            <Link
+              href="/sandboxes/rag"
+              className="transition-colors hover:text-[var(--ink)]"
+            >
               RAG Sandbox
             </Link>
-            <Link href="/projects/docextract" className="hover:text-[#f3f1ea] transition-colors">
-              Architecture
+            <Link
+              href="/projects/docextract"
+              className="transition-colors hover:text-[var(--ink)]"
+            >
+              Liner Notes
             </Link>
             <a
               href="https://github.com/Exryz/docextract"
               target="_blank"
               rel="noreferrer"
-              className="hover:text-[#f3f1ea] transition-colors"
+              className="transition-colors hover:text-[var(--ink)]"
             >
               docextract
             </a>
