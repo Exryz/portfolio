@@ -1,5 +1,5 @@
 import "@testing-library/jest-dom/vitest";
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import type { ComponentProps } from "react";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import HomePage from "@/app/page";
@@ -25,6 +25,19 @@ vi.mock("next/image", () => ({
 }));
 
 beforeAll(() => {
+  Object.defineProperty(HTMLMediaElement.prototype, "play", {
+    configurable: true,
+    value: vi.fn().mockResolvedValue(undefined),
+  });
+  Object.defineProperty(HTMLMediaElement.prototype, "pause", {
+    configurable: true,
+    value: vi.fn(),
+  });
+  Object.defineProperty(window, "scrollTo", {
+    configurable: true,
+    writable: true,
+    value: vi.fn(),
+  });
   if (typeof window.matchMedia !== "function") {
     Object.defineProperty(window, "matchMedia", {
       writable: true,
@@ -66,7 +79,7 @@ describe("portfolio domain model", () => {
 });
 
 describe("HomePage", () => {
-  it("renders all 5 shelf buttons, wall CTAs, benchmark ledger, and experience liner notes", () => {
+  it("locks the shelf drawer initially and reveals benchmark and experience liner notes when toggled", () => {
     render(<HomePage />);
 
     const shelf = screen.getByRole("region", { name: /Record shelf/i });
@@ -82,6 +95,13 @@ describe("HomePage", () => {
       .map((el) => el.getAttribute("href"));
     expect(wallLinks).toContain("/projects/helpdesk-agent");
     expect(wallLinks).toContain("/sandboxes/rag");
+
+    const drawer = document.getElementById("catalogue-drawer");
+    expect(drawer).not.toBeNull();
+    expect(drawer).toHaveAttribute("hidden");
+
+    fireEvent.click(screen.getByRole("button", { name: /Shelf & liner notes/i }));
+    expect(drawer).not.toHaveAttribute("hidden");
 
     const catalogue = document.getElementById("catalogue");
     expect(catalogue).not.toBeNull();
