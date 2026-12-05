@@ -17,8 +17,8 @@
   /* Listening room surface tokens */
   --wall-ink: #222735;
   --wall-muted: #4f576c;
-  --room-chrome-bg: rgba(246, 247, 251, 0.8);
-  --room-chrome-border: rgba(42, 47, 61, 0.12);
+  --room-chrome-bg: rgba(248, 249, 252, 0.86);
+  --room-chrome-border: rgba(42, 47, 61, 0.14);
   --room-focus: #4a6fd0;
   --shelf-top: #f7f5f0;
   --shelf-front: #e6e2d8;
@@ -88,7 +88,7 @@
 
   --wall-ink: #eef1fa;
   --wall-muted: #9da6bf;
-  --room-chrome-bg: rgba(23, 26, 36, 0.78);
+  --room-chrome-bg: rgba(20, 23, 33, 0.84);
   --room-chrome-border: rgba(255, 255, 255, 0.12);
   --room-focus: #8eaaf5;
   --shelf-top: #343b4c;
@@ -148,7 +148,7 @@
     --fr-border: rgba(255, 255, 255, 0.09);
     --wall-ink: #eef1fa;
     --wall-muted: #9da6bf;
-    --room-chrome-bg: rgba(23, 26, 36, 0.78);
+    --room-chrome-bg: rgba(20, 23, 33, 0.84);
     --room-chrome-border: rgba(255, 255, 255, 0.12);
     --room-focus: #8eaaf5;
     --shelf-top: #343b4c;
