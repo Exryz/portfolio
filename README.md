@@ -10,7 +10,8 @@ An AI/ML engineering portfolio laid out as a Frieren-inspired listening room in 
 
 | Room Element | Role in Portfolio | Route / Behavior |
 | :--- | :--- | :--- |
-| **Record on Shelf** | Flagship AI systems (`EX-01`–`EX-02`) & background (`EX-03`–`EX-05`) | Hover lifts spine; click mounts themed sleeve, slides custom-ringed vinyl disc, and drops tonearm |
+| **Record on Shelf** | Flagship AI systems (`EX-01`–`EX-02`) & background (`EX-03`–`EX-05`) | Hover lifts spine; click mounts themed sleeve, semi-transparent corner music album cover, custom-ringed vinyl disc, and tonearm |
+| **Music Companion** | Full-album playback paired per sleeve (`src/data/listening.ts`) | Click hovering corner album art or `NowPlaying` controls to stream full tracks across all albums (YouTube playlist engine + `/api/music` HTML5 audio failover) |
 | **Read the liner notes** | Case study (`A1`–`A4`) or experience highlights (`A1`–`A3`) | `/projects/[slug]`, `/#experience-ledger`, or `/#catalogue` |
 | **Drop the needle** | Live interactive sandbox (`B1`) | `/sandboxes/rag` or `/sandboxes/docextract` |
 | **Shareable mount** | Preselected wall record | `/?record=helpdesk-agent`, `docextract`, `cgi-philippines`, `msc-nu-laguna`, or `nu-laguna` |
@@ -25,6 +26,7 @@ An AI/ML engineering portfolio laid out as a Frieren-inspired listening room in 
 | `/sandboxes/docextract` | Static + Live API | Clickable normalized `[0, 1]` OCR bbox canvas, 7 deterministic `BigInt` decimal rules, ISO-7064 IBAN mod-97, and Pass 1 -> Pass 2 repair loop |
 | `/projects/helpdesk-agent` | SSG | Liner-notes deep dive (`A1`–`A4`), 5-stage contract explorer, retrieval comparison ledger, and trade-offs |
 | `/projects/docextract` | SSG | Liner-notes deep dive (`A1`–`A4`), 5-stage OCR/repair explorer, 24-doc synthetic eval breakdown, and confidence-gating trade-offs |
+| `/api/music` | Dynamic (`GET`) | Validates `?slug=<record>` and returns full album tracklists paired with fresh Deezer preview stream URLs (`s-maxage=600`) |
 | `/api/sandboxes/rag` | Dynamic (`GET`/`POST`) | Validated hybrid RAG + RRF + MCP JSON-RPC route handler |
 | `/api/sandboxes/docextract` | Dynamic (`GET`/`POST`) | Validated exact-decimal validator & deterministic repair handler (`Cache-Control: no-store`) |
 | `/opengraph-image` | Static (`image/png`) | Offline-deterministic 1200x630 OpenGraph preview card (`next/og`) |
@@ -51,7 +53,7 @@ An AI/ML engineering portfolio laid out as a Frieren-inspired listening room in 
 - **Logo & Favicon**: `public/brand/logo.png` and `src/app/icon.png` are the owner's original sketch.
 - **Record sleeve marks**: `public/records/cgi.jpg`, `public/records/msc-nu-laguna.png`, and `public/records/nu-laguna.jpg` identify the owner's internship, community leadership, and university records (`EX-03`–`EX-05`); trademarks remain property of their respective owners.
 - **Motif & Palette**: Color tokens and the Blue Moon Weed emblem are adapted from the owner's `frieren-fox` theme. No official Frieren artwork or characters are included; the room palette is inspired by the series.
-- **Music slot**: `src/data/listening.ts` exposes an optional `LISTENING` slot for future personal tracks and audio (selection pending; no audio ships yet).
+- **Music Albums & Covers (`public/music/`)**: Each vinyl pairs a portfolio sleeve with a full-album soundtrack in `src/data/listening.ts` (`EX-01` *Being Funny in a Foreign Language* by The 1975, `EX-02` *At Their Very Best (Live from Madison Square Garden)* by The 1975, `EX-03` *Red (Taylor's Version)* by Taylor Swift, `EX-04` *FIRESTARTER* by K/DA, `EX-05` *Frieren: Beyond Journey's End* OST by Evan Call) via hidden YouTube playlist streaming and `/api/music` audio fallback. Album artwork thumbnails under `public/music/` belong to their respective recording artists and labels.
 
 ## Local Development & Verification
 

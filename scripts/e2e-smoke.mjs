@@ -174,8 +174,18 @@ async function main() {
     });
     assert.equal(docInvalid.status, 400);
 
+    // 7. Verify /api/music GET validation & album track payload
+    const musicRes = await fetch(`${BASE_URL}/api/music?slug=msc-nu-laguna`);
+    assert.equal(musicRes.status, 200);
+    const musicJson = await musicRes.json();
+    assert.equal(musicJson.artist, "K/DA");
+    assert.equal(musicJson.tracks.length, 4);
+
+    const musicInvalid = await fetch(`${BASE_URL}/api/music?slug=unknown`);
+    assert.equal(musicInvalid.status, 400);
+
     console.log(
-      `E2E smoke passed: 5 HTML routes, 404, robots.txt, sitemap.xml, OpenGraph PNG (${ogBytes.length} bytes), and both sandbox APIs on ${BASE_URL}`,
+      `E2E smoke passed: 5 HTML routes, 404, robots.txt, sitemap.xml, OpenGraph PNG (${ogBytes.length} bytes), and sandbox + music APIs on ${BASE_URL}`,
     );
   } finally {
     if (server.exitCode === null) {
