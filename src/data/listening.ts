@@ -508,8 +508,8 @@ export const LISTENING: readonly ListeningAlbum[] = [
     "coverSrc": "/music/nu-laguna.jpg",
     "deezerAlbumId": 870733732,
     "youtubePlaylistIds": [
-      "OLAK5uy_nU1AWxwD4OB0TdGIALStJA-GhHU3_EPT8",
-      "PL4GPGyDsZ1bu7FGtFOf9SO8RG1NRh3O69"
+      "PL4GPGyDsZ1bu7FGtFOf9SO8RG1NRh3O69",
+      "OLAK5uy_nU1AWxwD4OB0TdGIALStJA-GhHU3_EPT8"
     ],
     "tracks": [
       {

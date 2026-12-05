@@ -23,6 +23,7 @@ import { RoomBackdrop } from "./RoomBackdrop";
 import { TopBar, type RoomTheme } from "./TopBar";
 import { useAlbumAudio } from "./useAlbumAudio";
 import { WallStage } from "./WallStage";
+import { WelcomeModal } from "./WelcomeModal";
 
 interface ListeningRoomProps {
   projects: readonly PortfolioProject[];
@@ -61,7 +62,8 @@ function ListeningRoomInner({
 
   const [mountedSlug, setMountedSlug] = useState<RecordSlug>(initialSlug);
   const [activeTrackIndex, setActiveTrackIndex] = useState(0);
-  const [userSpinPreference, setUserSpinPreference] = useState(true);
+  const [userSpinPreference, setUserSpinPreference] = useState(false);
+  const [isWelcomeOpen, setIsWelcomeOpen] = useState(true);
   const [theme, setTheme] = useState<RoomTheme>("day");
   const [activeSection, setActiveSection] = useState<"wall" | "shelf">("wall");
   const [isShelfOpen, setIsShelfOpen] = useState(false);
@@ -175,15 +177,30 @@ function ListeningRoomInner({
     recordSlug: activeRecord?.slug ?? fallbackSlug,
   });
 
+  const handleDropNeedleFromWelcome = useCallback(() => {
+    setIsWelcomeOpen(false);
+    setUserSpinPreference(true);
+    audio.playFromStart();
+  }, [audio]);
+
+  const handleBrowseQuietly = useCallback(() => {
+    setIsWelcomeOpen(false);
+  }, []);
+
   const handleToggleMusic = useCallback(() => {
+    setIsWelcomeOpen(false);
     if (!audio.isPlaying) {
       setUserSpinPreference(true);
+      audio.togglePlay();
+    } else {
+      setUserSpinPreference(false);
+      audio.togglePlay();
     }
-    audio.togglePlay();
   }, [audio]);
 
   const handleSelectSong = useCallback(
     (idx: number) => {
+      setIsWelcomeOpen(false);
       setUserSpinPreference(true);
       audio.playSongAt(idx);
     },
@@ -191,34 +208,43 @@ function ListeningRoomInner({
   );
 
   const handleNextSong = useCallback(() => {
+    setIsWelcomeOpen(false);
     setUserSpinPreference(true);
     audio.nextSong();
   }, [audio]);
 
   const handlePrevSong = useCallback(() => {
+    setIsWelcomeOpen(false);
     setUserSpinPreference(true);
     audio.prevSong();
   }, [audio]);
 
   const handleToggleSpin = useCallback(() => {
-    setUserSpinPreference((prev) => {
-      const next = !prev;
-      if (audio.hasActivated) {
-        audio.setExternalPaused(!next);
+    setIsWelcomeOpen(false);
+    if (!userSpinPreference) {
+      setUserSpinPreference(true);
+      if (!audio.isPlaying) {
+        audio.togglePlay();
       }
-      return next;
-    });
-  }, [audio]);
-
-  const handleSelectRecord = useCallback((slug: RecordSlug) => {
-    setMountedSlug(slug);
-    setActiveTrackIndex(0);
-    setUserSpinPreference(true);
-    lastSyncedParamRef.current = slug;
-    if (typeof window !== "undefined") {
-      window.history.replaceState(null, "", `/?record=${slug}`);
+    } else {
+      setUserSpinPreference(false);
+      audio.pauseAudio();
     }
-  }, []);
+  }, [audio, userSpinPreference]);
+
+  const handleSelectRecord = useCallback(
+    (slug: RecordSlug) => {
+      setIsWelcomeOpen(false);
+      setMountedSlug(slug);
+      setActiveTrackIndex(0);
+      setUserSpinPreference(audio.isPlaying);
+      lastSyncedParamRef.current = slug;
+      if (typeof window !== "undefined") {
+        window.history.replaceState(null, "", `/?record=${slug}`);
+      }
+    },
+    [audio.isPlaying],
+  );
 
   const stepRecord = useCallback(
     (delta: number) => {
@@ -391,12 +417,15 @@ function ListeningRoomInner({
           currentSong={audio.currentSong}
           songIndex={audio.songIndex}
           isMusicPlaying={audio.isPlaying}
+          isMuted={audio.isMuted}
+          volume={audio.volume}
           isSpinning={isSpinning}
           activeTrackIndex={activeTrackIndex}
           onToggleSpin={handleToggleSpin}
           onToggleMusic={handleToggleMusic}
           onPrevSong={handlePrevSong}
           onNextSong={handleNextSong}
+          onChangeVolume={audio.setVolume}
           onNavigateHash={openShelf}
         />
 
@@ -407,6 +436,7 @@ function ListeningRoomInner({
           currentSong={audio.currentSong}
           isMusicPlaying={audio.isPlaying}
           isMuted={audio.isMuted}
+          volume={audio.volume}
           currentTime={audio.currentTime}
           duration={audio.duration}
           activeTrackIndex={activeTrackIndex}
@@ -415,18 +445,19 @@ function ListeningRoomInner({
           onNextSong={handleNextSong}
           onSelectSong={handleSelectSong}
           onToggleMute={audio.toggleMute}
+          onChangeVolume={audio.setVolume}
           onSeekFraction={audio.seekToFraction}
           onPrevProject={() => stepRecord(-1)}
           onNextProject={() => stepRecord(1)}
           onSelectTrack={setActiveTrackIndex}
         />
 
-        {/* Hidden 1x1 YouTube IFrame mount for full-album background playback */}
+        {/* In-viewport 200x200 YouTube container occluded cleanly behind RoomBackdrop (z-[1]) */}
         <div
           aria-hidden="true"
-          className="pointer-events-none fixed -left-[9999px] bottom-0 h-px w-px overflow-hidden opacity-0"
+          className="pointer-events-none absolute right-2 bottom-2 z-0 h-[200px] w-[200px] overflow-hidden opacity-[0.01]"
         >
-          <div id={audio.ytMountId} />
+          <div id={audio.ytContainerId} className="h-full w-full" />
         </div>
 
         <RecordShelf
@@ -455,6 +486,14 @@ function ListeningRoomInner({
             />
           </button>
         </div>
+
+        <WelcomeModal
+          open={isWelcomeOpen}
+          record={activeRecord}
+          album={audio.album}
+          onDropNeedle={handleDropNeedleFromWelcome}
+          onBrowseQuietly={handleBrowseQuietly}
+        />
       </div>
 
       {children && (
@@ -510,12 +549,15 @@ function ListeningRoomFallback({
           currentSong={firstSong}
           songIndex={0}
           isMusicPlaying={false}
+          isMuted={false}
+          volume={0.25}
           isSpinning={false}
           activeTrackIndex={0}
           onToggleSpin={() => {}}
           onToggleMusic={() => {}}
           onPrevSong={() => {}}
           onNextSong={() => {}}
+          onChangeVolume={() => {}}
         />
         <RecordShelf
           records={records}

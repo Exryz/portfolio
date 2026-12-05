@@ -1,5 +1,5 @@
 import "@testing-library/jest-dom/vitest";
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import type { ComponentProps } from "react";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { ListeningRoom } from "@/components/room/ListeningRoom";
@@ -211,5 +211,45 @@ describe("RecordShelf & ListeningRoom interactions", () => {
     expect(
       within(nowPlaying).getByText(/09\/10 · About You — The 1975/i),
     ).toBeInTheDocument();
+  });
+
+  it("parks the tonearm needle with welcome modal on first launch and wires 25% default volume slider", async () => {
+    render(
+      <ListeningRoom
+        projects={PROJECTS}
+        caseStudies={CASE_STUDIES}
+        experiences={EXPERIENCE}
+      />,
+    );
+
+    // First-launch welcome block & parked needle
+    const welcome = screen.getByRole("region", { name: /Listening room welcome/i });
+    expect(welcome).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Drop tonearm needle/i })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Lift tonearm needle/i })).not.toBeInTheDocument();
+
+    // Default 25% volume slider & mute/restore behavior
+    const volumeSlider = screen.getByRole("slider", { name: /^Music volume$/i }) as HTMLInputElement;
+    expect(volumeSlider.value).toBe("25");
+
+    fireEvent.change(volumeSlider, { target: { value: "60" } });
+    expect(volumeSlider.value).toBe("60");
+
+    fireEvent.click(screen.getByRole("button", { name: /^Mute music$/i }));
+    expect(volumeSlider.value).toBe("0");
+
+    fireEvent.click(screen.getByRole("button", { name: /^Unmute music$/i }));
+    expect(volumeSlider.value).toBe("60");
+
+    // Browse quietly dismisses welcome while keeping needle parked
+    fireEvent.click(within(welcome).getByRole("button", { name: /Browse quietly/i }));
+    await waitFor(() => {
+      expect(screen.queryByRole("region", { name: /Listening room welcome/i })).not.toBeInTheDocument();
+    });
+    expect(screen.getByRole("button", { name: /Drop tonearm needle/i })).toBeInTheDocument();
+
+    // Dropping the needle starts spinning and sets Lift tonearm needle
+    fireEvent.click(screen.getByRole("button", { name: /Drop tonearm needle/i }));
+    expect(screen.getByRole("button", { name: /Lift tonearm needle/i })).toBeInTheDocument();
   });
 });

@@ -1,3 +1,5 @@
+import fs from "node:fs";
+import path from "node:path";
 import { NextRequest, NextResponse } from "next/server";
 import { getListeningAlbum, LISTENING } from "@/data/listening";
 import type { RecordSlug } from "@/data/records";
@@ -24,6 +26,27 @@ function isValidRecordSlug(value: string | null): value is RecordSlug {
   return value !== null && LISTENING.some((album) => album.recordSlug === value);
 }
 
+function findLocalAudioFile(slug: RecordSlug, trackNumber: number): string | null {
+  const dir = path.join(process.cwd(), "public", "audio", slug);
+  const candidates = [
+    `${String(trackNumber).padStart(2, "0")}.mp3`,
+    `${trackNumber}.mp3`,
+    `${String(trackNumber).padStart(2, "0")}.m4a`,
+    `${trackNumber}.m4a`,
+  ];
+  for (const name of candidates) {
+    const full = path.join(dir, name);
+    try {
+      if (fs.existsSync(full)) {
+        return `/audio/${slug}/${name}`;
+      }
+    } catch {
+      // Ignore filesystem permission issues
+    }
+  }
+  return null;
+}
+
 export async function GET(request: NextRequest) {
   const slug = request.nextUrl.searchParams.get("slug");
   if (!isValidRecordSlug(slug)) {
@@ -34,28 +57,44 @@ export async function GET(request: NextRequest) {
   }
 
   const album = getListeningAlbum(slug);
+  const localPaths = album.tracks.map((track) =>
+    findLocalAudioFile(slug, track.number),
+  );
+  const hasAnyLocal = localPaths.some(Boolean);
+
   let upstreamTracks: DeezerTrackPayload[] = [];
   let degraded = false;
 
-  try {
-    const upstreamRes = await fetch(
-      `https://api.deezer.com/album/${album.deezerAlbumId}/tracks?limit=100`,
-      {
-        signal: AbortSignal.timeout(5000),
-        next: { revalidate: 600 },
-      },
-    );
-    if (upstreamRes.ok) {
-      const payload = (await upstreamRes.json()) as DeezerAlbumTracksResponse;
-      upstreamTracks = Array.isArray(payload.data) ? payload.data : [];
-    } else {
-      degraded = true;
+  if (!hasAnyLocal || localPaths.some((p) => !p)) {
+    try {
+      const upstreamRes = await fetch(
+        `https://api.deezer.com/album/${album.deezerAlbumId}/tracks?limit=100`,
+        {
+          signal: AbortSignal.timeout(5000),
+          next: { revalidate: 600 },
+        },
+      );
+      if (upstreamRes.ok) {
+        const payload = (await upstreamRes.json()) as DeezerAlbumTracksResponse;
+        upstreamTracks = Array.isArray(payload.data) ? payload.data : [];
+      } else {
+        degraded = !hasAnyLocal;
+      }
+    } catch {
+      degraded = !hasAnyLocal;
     }
-  } catch {
-    degraded = true;
   }
 
   const tracks = album.tracks.map((track, idx) => {
+    const localUrl = localPaths[idx];
+    if (localUrl) {
+      return {
+        ...track,
+        previewUrl: localUrl,
+        isLocal: true,
+      };
+    }
+
     const byIndex = upstreamTracks[idx];
     const targetNorm = normalizeTitle(track.title);
     const byTitle =
@@ -72,10 +111,11 @@ export async function GET(request: NextRequest) {
     return {
       ...track,
       previewUrl,
+      isLocal: false,
     };
   });
 
-  if (upstreamTracks.length === 0) {
+  if (!hasAnyLocal && upstreamTracks.length === 0) {
     degraded = true;
   }
 

@@ -10,6 +10,7 @@ import {
   Play,
   SkipBack,
   SkipForward,
+  Volume1,
   Volume2,
   VolumeX,
 } from "lucide-react";
@@ -24,6 +25,7 @@ interface NowPlayingProps {
   currentSong: MusicTrack;
   isMusicPlaying: boolean;
   isMuted: boolean;
+  volume: number;
   currentTime: number;
   duration: number;
   activeTrackIndex: number;
@@ -32,6 +34,7 @@ interface NowPlayingProps {
   onNextSong: () => void;
   onSelectSong: (index: number) => void;
   onToggleMute: () => void;
+  onChangeVolume: (volume: number) => void;
   onSeekFraction: (fraction: number) => void;
   onPrevProject: () => void;
   onNextProject: () => void;
@@ -52,6 +55,7 @@ export function NowPlaying({
   currentSong,
   isMusicPlaying,
   isMuted,
+  volume,
   currentTime,
   duration,
   activeTrackIndex,
@@ -60,6 +64,7 @@ export function NowPlaying({
   onNextSong,
   onSelectSong,
   onToggleMute,
+  onChangeVolume,
   onSeekFraction,
   onPrevProject,
   onNextProject,
@@ -67,6 +72,7 @@ export function NowPlaying({
 }: NowPlayingProps) {
   const [isTracklistOpen, setIsTracklistOpen] = useState(false);
 
+  const displayedVolPct = isMuted ? 0 : Math.round(volume * 100);
   const progressPct =
     duration > 0 ? Math.min(100, Math.max(0, (currentTime / duration) * 100)) : 0;
 
@@ -79,7 +85,7 @@ export function NowPlaying({
   return (
     <aside
       aria-label="Now playing"
-      className={`pointer-events-auto absolute right-[clamp(24px,16vw,248px)] bottom-[clamp(184px,24.5vh,228px)] hidden w-[332px] overflow-hidden rounded-xl border border-[var(--room-chrome-border)] bg-[var(--room-chrome-bg)] shadow-[0_14px_34px_-10px_rgba(16,20,30,0.22)] backdrop-blur-xl md:block ${
+      className={`pointer-events-auto absolute right-[clamp(20px,14vw,224px)] bottom-[clamp(184px,24.5vh,228px)] hidden w-[376px] overflow-hidden rounded-xl border border-[var(--room-chrome-border)] bg-[var(--room-chrome-bg)] shadow-[0_14px_34px_-10px_rgba(16,20,30,0.22)] backdrop-blur-xl md:block ${
         isTracklistOpen ? "z-35" : "z-25"
       }`}
     >
@@ -217,12 +223,25 @@ export function NowPlaying({
             aria-label={isMuted ? "Unmute music" : "Mute music"}
             className="btn-press flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-[var(--wall-muted)] hover:bg-[var(--fr-accent-soft)] hover:text-[var(--wall-ink)]"
           >
-            {isMuted ? (
+            {isMuted || volume <= 0 ? (
               <VolumeX className="h-3.5 w-3.5" aria-hidden="true" />
+            ) : volume <= 0.5 ? (
+              <Volume1 className="h-3.5 w-3.5" aria-hidden="true" />
             ) : (
               <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
             )}
           </button>
+          <input
+            type="range"
+            min={0}
+            max={100}
+            step={1}
+            value={displayedVolPct}
+            onChange={(e) => onChangeVolume(Number(e.target.value) / 100)}
+            aria-label="Music volume"
+            title={`Volume: ${displayedVolPct}%`}
+            className="mx-0.5 h-1 w-14 cursor-pointer accent-[var(--wall-ink)]"
+          />
           <button
             type="button"
             onClick={() => setIsTracklistOpen((prev) => !prev)}
