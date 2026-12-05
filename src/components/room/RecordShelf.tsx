@@ -61,7 +61,7 @@ export function RecordShelf({
     >
       <div className="pointer-events-auto relative flex max-w-full flex-col items-center">
         {/* Hover tooltip above lifted project spine (desktop only) */}
-        <div className="pointer-events-none relative hidden h-9 w-full md:block">
+        <div className="pointer-events-none relative z-40 hidden h-10 w-full md:block">
           <AnimatePresence>
             {hoveredRecord && (
               <motion.div
@@ -70,7 +70,7 @@ export function RecordShelf({
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: 4, scale: 0.97 }}
                 transition={{ duration: 0.16, ease: [0.23, 1, 0.32, 1] }}
-                className="absolute bottom-2 left-1/2 flex -translate-x-1/2 items-center gap-2 rounded-full border border-[var(--room-chrome-border)] bg-[var(--wall-ink)] px-3.5 py-1 whitespace-nowrap text-[var(--fr-bg)] shadow-lg"
+                className="absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-2 rounded-full border border-[var(--room-chrome-border)] bg-[var(--wall-ink)] px-3.5 py-1 whitespace-nowrap text-[var(--fr-bg)] shadow-lg"
               >
                 <span
                   className="h-2 w-2 shrink-0 rounded-full"
@@ -90,7 +90,7 @@ export function RecordShelf({
         {/* Spines row: horizontal scroll-snap on mobile, centered shelf on md+ */}
         <div
           onPointerLeave={() => setHoveredSlotId(null)}
-          className="relative z-10 flex max-w-full snap-x snap-mandatory items-end gap-[3px] overflow-x-auto px-4 pt-7 md:justify-center md:overflow-visible md:px-7 md:pt-0"
+          className="relative z-10 flex max-w-full snap-x snap-mandatory items-end gap-[3px] overflow-x-auto overflow-y-hidden px-4 pt-7 pb-0 md:justify-center md:overflow-visible md:px-7 md:pt-0"
         >
           {SHELF_SLOTS.map((slot, index) => {
             const isHovered = hoveredIndex === index;
@@ -203,7 +203,7 @@ export function RecordShelf({
                 {isMounted && (
                   <span
                     aria-hidden="true"
-                    className="absolute -bottom-2.5 left-1/2 h-1.5 w-1.5 -translate-x-1/2 rounded-full bg-[var(--fr-accent)]"
+                    className="absolute bottom-1 left-1/2 h-1.5 w-1.5 -translate-x-1/2 rounded-full bg-white shadow-xs md:-bottom-2.5 md:bg-[var(--fr-accent)]"
                   />
                 )}
               </motion.button>

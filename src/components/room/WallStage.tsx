@@ -27,11 +27,11 @@ export function WallStage({
   return (
     <section
       aria-label="Mounted project record"
-      className="pointer-events-none relative z-10 flex flex-1 flex-col items-center justify-center px-5 pt-16 pb-2 md:absolute md:inset-x-0 md:top-[clamp(66px,11vh,108px)] md:bottom-[clamp(172px,24vh,234px)] md:px-8 md:pt-0 md:pb-0"
+      className="pointer-events-none relative z-10 flex flex-1 flex-col items-center justify-center px-5 pt-16 pb-2 md:absolute md:inset-x-0 md:top-[clamp(66px,11vh,108px)] md:bottom-[clamp(172px,24vh,234px)] md:pl-[clamp(120px,14vw,204px)] md:pr-[clamp(20px,3vw,44px)] md:pt-0 md:pb-0"
     >
-      <div className="flex w-full max-w-[980px] flex-col items-center justify-center gap-6 md:flex-row md:gap-[clamp(22px,3.8vw,52px)]">
+      <div className="flex w-full max-w-[920px] flex-col items-center justify-center gap-6 md:flex-row md:gap-[clamp(20px,3vw,42px)]">
         {/* Desktop Left Typography Block + CTAs */}
-        <div className="pointer-events-auto hidden w-[clamp(210px,22vw,285px)] shrink-0 self-end pb-1 md:block">
+        <div className="pointer-events-auto hidden w-[clamp(216px,22vw,286px)] shrink-0 self-end pb-1 md:block">
           <AnimatePresence mode="popLayout">
             <motion.div
               key={record.slug}
@@ -86,7 +86,7 @@ export function WallStage({
         </div>
 
         {/* Center Mounted Sleeve + Sliding Vinyl Disc + Wall Tonearm */}
-        <div className="pointer-events-auto relative mr-10 aspect-square w-[clamp(172px,46vw,210px)] shrink-0 select-none md:mr-[clamp(76px,11vw,148px)] md:w-[clamp(200px,22vw,264px)]">
+        <div className="pointer-events-auto relative mr-10 aspect-square w-[clamp(172px,46vw,210px)] shrink-0 select-none md:mr-[clamp(48px,7vw,98px)] md:w-[clamp(200px,21.5vw,258px)]">
           {/* Sliding Vinyl Disc behind sleeve (decorative pointer affordance) */}
           <motion.div
             onClick={onToggleSpin}

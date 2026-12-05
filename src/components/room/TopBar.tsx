@@ -108,15 +108,15 @@ export function TopBar({
       </nav>
 
       {/* Right: Client-rendered Manila local time + Day/Night theme toggle */}
-      <div className="pointer-events-auto flex items-center gap-2.5 sm:gap-3.5">
+      <div className="pointer-events-auto flex items-center gap-2.5 rounded-full border border-[var(--room-chrome-border)] bg-[var(--room-chrome-bg)] py-1 pr-1 pl-1 backdrop-blur-md sm:pl-3.5">
         <div className="hidden flex-col items-end leading-tight text-right sm:flex">
           <span
-            className="font-mono-code text-[12.5px] font-semibold text-[var(--wall-ink)] tabular-nums"
+            className="font-mono-code text-[12px] font-semibold text-[var(--wall-ink)] tabular-nums"
             suppressHydrationWarning
           >
             {manilaTime ?? "\u00A0"}
           </span>
-          <span className="text-[10.5px] font-medium text-[var(--wall-muted)]">
+          <span className="text-[10px] font-medium text-[var(--wall-muted)]">
             Manila
           </span>
         </div>
@@ -134,12 +134,12 @@ export function TopBar({
               ? "Night of Shooting Stars"
               : "Silver Morning"
           }
-          className="btn-press flex h-8.5 w-8.5 cursor-pointer items-center justify-center rounded-full border border-[var(--room-chrome-border)] bg-[var(--room-chrome-bg)] text-[var(--wall-ink)] backdrop-blur-md hover:border-[var(--fr-accent)]"
+          className="btn-press flex h-7.5 w-7.5 cursor-pointer items-center justify-center rounded-full border border-[var(--room-chrome-border)] bg-[var(--fr-surface)] text-[var(--wall-ink)] hover:border-[var(--fr-accent)]"
         >
           {theme === "day" ? (
-            <Moon className="h-4 w-4" aria-hidden="true" />
+            <Moon className="h-3.5 w-3.5" aria-hidden="true" />
           ) : (
-            <Sun className="h-4 w-4 text-[var(--fr-gold)]" aria-hidden="true" />
+            <Sun className="h-3.5 w-3.5 text-[var(--fr-gold)]" aria-hidden="true" />
           )}
         </button>
       </div>
