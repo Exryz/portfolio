@@ -161,7 +161,55 @@ describe("RecordShelf & ListeningRoom interactions", () => {
     expect(links).toContain(expectedHref);
   });
 
-  it("keeps optional listening slot empty until music selection is added", () => {
-    expect(LISTENING).toEqual([]);
+  it("populates all 5 paired listening albums and renders corner cover + full-album controls", () => {
+    expect(LISTENING).toHaveLength(5);
+    expect(LISTENING.map((a) => [a.recordSlug, a.tracks.length])).toEqual([
+      ["helpdesk-agent", 10],
+      ["docextract", 25],
+      ["cgi-philippines", 30],
+      ["msc-nu-laguna", 4],
+      ["nu-laguna", 70],
+    ]);
+
+    render(
+      <ListeningRoom
+        projects={PROJECTS}
+        caseStudies={CASE_STUDIES}
+        experiences={EXPERIENCE}
+      />,
+    );
+
+    const wall = screen.getByRole("region", { name: /Mounted project record/i });
+    expect(
+      within(wall).getByRole("button", {
+        name: /Play Being Funny in a Foreign Language by The 1975/i,
+      }),
+    ).toBeInTheDocument();
+
+    const nowPlaying = screen.getByRole("complementary", { name: /Now playing/i });
+    expect(
+      within(nowPlaying).getByText(/01\/10 · The 1975 — The 1975/i),
+    ).toBeInTheDocument();
+
+    fireEvent.click(within(nowPlaying).getByRole("button", { name: /^Next song$/i }));
+    expect(
+      within(nowPlaying).getByText(/02\/10 · Happiness — The 1975/i),
+    ).toBeInTheDocument();
+
+    const tracklistToggle = within(nowPlaying).getByRole("button", {
+      name: /Toggle album tracklist/i,
+    });
+    expect(tracklistToggle).toHaveAttribute("aria-expanded", "false");
+
+    fireEvent.click(tracklistToggle);
+    expect(tracklistToggle).toHaveAttribute("aria-expanded", "true");
+
+    const aboutYouTrack = within(nowPlaying).getByRole("button", {
+      name: /09\s*About You/i,
+    });
+    fireEvent.click(aboutYouTrack);
+    expect(
+      within(nowPlaying).getByText(/09\/10 · About You — The 1975/i),
+    ).toBeInTheDocument();
   });
 });

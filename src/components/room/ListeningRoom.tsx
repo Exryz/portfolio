@@ -14,12 +14,14 @@ import {
 } from "react";
 import { MotionConfig, useReducedMotion } from "motion/react";
 import type { CaseStudy } from "@/data/case-studies";
+import { getListeningAlbum } from "@/data/listening";
 import { EXPERIENCE, type ExperienceEntry, type PortfolioProject } from "@/data/portfolio";
 import { buildWallRecords, type RecordSlug } from "@/data/records";
 import { NowPlaying } from "./NowPlaying";
 import { RecordShelf } from "./RecordShelf";
 import { RoomBackdrop } from "./RoomBackdrop";
 import { TopBar, type RoomTheme } from "./TopBar";
+import { useAlbumAudio } from "./useAlbumAudio";
 import { WallStage } from "./WallStage";
 
 interface ListeningRoomProps {
@@ -122,6 +124,11 @@ function ListeningRoomInner({
       "/records/cgi.jpg",
       "/records/msc-nu-laguna.png",
       "/records/nu-laguna.jpg",
+      "/music/helpdesk-agent.jpg",
+      "/music/docextract.jpg",
+      "/music/cgi-philippines.jpg",
+      "/music/msc-nu-laguna.jpg",
+      "/music/nu-laguna.jpg",
     ];
     for (const src of preloadSrcs) {
       const img = new window.Image();
@@ -163,6 +170,45 @@ function ListeningRoomInner({
   }, [records, mountedSlug]);
 
   const activeRecord = records[activeIndex] ?? records[0];
+
+  const audio = useAlbumAudio({
+    recordSlug: activeRecord?.slug ?? fallbackSlug,
+  });
+
+  const handleToggleMusic = useCallback(() => {
+    if (!audio.isPlaying) {
+      setUserSpinPreference(true);
+    }
+    audio.togglePlay();
+  }, [audio]);
+
+  const handleSelectSong = useCallback(
+    (idx: number) => {
+      setUserSpinPreference(true);
+      audio.playSongAt(idx);
+    },
+    [audio],
+  );
+
+  const handleNextSong = useCallback(() => {
+    setUserSpinPreference(true);
+    audio.nextSong();
+  }, [audio]);
+
+  const handlePrevSong = useCallback(() => {
+    setUserSpinPreference(true);
+    audio.prevSong();
+  }, [audio]);
+
+  const handleToggleSpin = useCallback(() => {
+    setUserSpinPreference((prev) => {
+      const next = !prev;
+      if (audio.hasActivated) {
+        audio.setExternalPaused(!next);
+      }
+      return next;
+    });
+  }, [audio]);
 
   const handleSelectRecord = useCallback((slug: RecordSlug) => {
     setMountedSlug(slug);
@@ -341,19 +387,47 @@ function ListeningRoomInner({
 
         <WallStage
           record={activeRecord}
+          album={audio.album}
+          currentSong={audio.currentSong}
+          songIndex={audio.songIndex}
+          isMusicPlaying={audio.isPlaying}
           isSpinning={isSpinning}
           activeTrackIndex={activeTrackIndex}
-          onToggleSpin={() => setUserSpinPreference((prev) => !prev)}
+          onToggleSpin={handleToggleSpin}
+          onToggleMusic={handleToggleMusic}
+          onPrevSong={handlePrevSong}
+          onNextSong={handleNextSong}
           onNavigateHash={openShelf}
         />
 
         <NowPlaying
           record={activeRecord}
+          album={audio.album}
+          songIndex={audio.songIndex}
+          currentSong={audio.currentSong}
+          isMusicPlaying={audio.isPlaying}
+          isMuted={audio.isMuted}
+          currentTime={audio.currentTime}
+          duration={audio.duration}
           activeTrackIndex={activeTrackIndex}
+          onToggleMusic={handleToggleMusic}
+          onPrevSong={handlePrevSong}
+          onNextSong={handleNextSong}
+          onSelectSong={handleSelectSong}
+          onToggleMute={audio.toggleMute}
+          onSeekFraction={audio.seekToFraction}
           onPrevProject={() => stepRecord(-1)}
           onNextProject={() => stepRecord(1)}
           onSelectTrack={setActiveTrackIndex}
         />
+
+        {/* Hidden 1x1 YouTube IFrame mount for full-album background playback */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none fixed -left-[9999px] bottom-0 h-px w-px overflow-hidden opacity-0"
+        >
+          <div id={audio.ytMountId} />
+        </div>
 
         <RecordShelf
           records={records}
@@ -405,6 +479,13 @@ function ListeningRoomFallback({
   const records = buildWallRecords(projects, caseStudies, experiences);
   const firstRecord = records[0];
   if (!firstRecord) return null;
+  const firstAlbum = getListeningAlbum(firstRecord.slug);
+  const firstSong = firstAlbum.tracks[0] ?? {
+    index: 0,
+    number: 1,
+    title: firstAlbum.title,
+    durationSec: 0,
+  };
 
   return (
     <>
@@ -425,9 +506,16 @@ function ListeningRoomFallback({
         />
         <WallStage
           record={firstRecord}
+          album={firstAlbum}
+          currentSong={firstSong}
+          songIndex={0}
+          isMusicPlaying={false}
           isSpinning={false}
           activeTrackIndex={0}
           onToggleSpin={() => {}}
+          onToggleMusic={() => {}}
+          onPrevSong={() => {}}
+          onNextSong={() => {}}
         />
         <RecordShelf
           records={records}
