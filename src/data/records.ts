@@ -206,40 +206,6 @@ export function buildWallRecords(
   return [...projectRecords, ...experienceRecords];
 }
 
-// Temporary alias so existing components continue to build until updated in Step 2.
-export interface ProjectRecord {
-  readonly slug: CaseStudySlug;
-  readonly catalogNo: string;
-  readonly year: number;
-  readonly spineBg: string;
-  readonly spineInk: string;
-  readonly accentCss: string;
-  readonly project: PortfolioProject;
-  readonly caseStudy: CaseStudy;
-  readonly tracks: readonly RecordTrack[];
-}
-
-export function buildProjectRecords(
-  projects: readonly PortfolioProject[] = PROJECTS,
-  caseStudies: readonly CaseStudy[] = CASE_STUDIES,
-): readonly ProjectRecord[] {
-  return buildWallRecords(projects, caseStudies, [])
-    .filter((rec): rec is WallRecord & { project: PortfolioProject; caseStudy: CaseStudy } =>
-      Boolean(rec.project && rec.caseStudy),
-    )
-    .map((rec) => ({
-      slug: rec.project.id,
-      catalogNo: rec.catalogNo,
-      year: 2026,
-      spineBg: rec.theme.spineBg,
-      spineInk: rec.theme.spineInk,
-      accentCss: rec.theme.accentPrimary,
-      project: rec.project,
-      caseStudy: rec.caseStudy,
-      tracks: rec.tracks,
-    }));
-}
-
 /**
  * 5 real interactive records (EX-01 through EX-05) interleaved with 6 blank
  * test-pressing sleeves (11 shelf slots total).
