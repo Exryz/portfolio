@@ -56,7 +56,7 @@ export function RecordShelf({
   return (
     <section
       aria-label="Record shelf"
-      className="pointer-events-none relative z-20 mt-auto flex w-full flex-col items-center px-3 pb-4 md:absolute md:inset-x-0 md:bottom-[clamp(38px,7.5vh,76px)] md:px-4 md:pb-0"
+      className="pointer-events-none relative z-20 mt-auto flex w-full flex-col items-center px-3 pb-1.5 md:absolute md:inset-x-0 md:bottom-[clamp(38px,7.5vh,76px)] md:px-4 md:pb-0"
     >
       <div className="pointer-events-auto relative flex max-w-full flex-col items-center">
         {/* Hover tooltip above lifted record spine (desktop only) */}
@@ -89,7 +89,7 @@ export function RecordShelf({
         {/* Spines row: horizontal scroll-snap on mobile, centered shelf on md+ */}
         <div
           onPointerLeave={() => setHoveredSlotId(null)}
-          className="relative z-10 flex max-w-full snap-x snap-mandatory items-end gap-[3px] overflow-x-auto overflow-y-hidden px-4 pt-7 pb-0 md:justify-center md:overflow-visible md:px-7 md:pt-0"
+          className="relative z-10 flex max-w-full snap-x snap-mandatory items-end gap-[3px] overflow-x-auto overflow-y-hidden px-4 pt-4 pb-0 md:justify-center md:overflow-visible md:px-7 md:pt-0"
         >
           {SHELF_SLOTS.map((slot, index) => {
             const isHovered = hoveredIndex === index;

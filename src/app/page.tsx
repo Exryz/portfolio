@@ -59,15 +59,18 @@ export default function HomePage() {
   return (
     <div className="min-h-screen bg-[var(--bg)] text-[var(--ink)]">
       <main id="main-content">
+        <noscript>
+          <style>{"#catalogue-drawer[hidden]{display:block!important;}"}</style>
+        </noscript>
+
         {/* Interactive Frieren-themed Vinyl Listening Room */}
         <ListeningRoom
           projects={PROJECTS}
           caseStudies={CASE_STUDIES}
           experiences={EXPERIENCE}
-        />
-
-        {/* Server-rendered Systems & Experience Shelf / Catalogue */}
-        <section
+        >
+          {/* Server-rendered Systems & Experience Shelf / Catalogue */}
+          <section
           id="catalogue"
           aria-labelledby="catalogue-heading"
           className="border-t border-[var(--c-border)] bg-[var(--bg)] py-20 sm:py-24"
@@ -377,7 +380,6 @@ export default function HomePage() {
             </div>
           </div>
         </section>
-      </main>
 
       <footer className="border-t border-[var(--c-border)] bg-[var(--surface)] py-14">
         <div className="wrap">
@@ -510,6 +512,8 @@ export default function HomePage() {
           </div>
         </div>
       </footer>
+        </ListeningRoom>
+      </main>
     </div>
   );
 }

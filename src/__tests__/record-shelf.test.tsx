@@ -7,11 +7,10 @@ import { CASE_STUDIES } from "@/data/case-studies";
 import { LISTENING } from "@/data/listening";
 import { EXPERIENCE, PROJECTS } from "@/data/portfolio";
 
-const replaceMock = vi.fn();
 let currentSearch = "";
 
 vi.mock("next/navigation", () => ({
-  useRouter: () => ({ replace: replaceMock }),
+  useRouter: () => ({ replace: vi.fn() }),
   useSearchParams: () => new URLSearchParams(currentSearch),
 }));
 
@@ -23,6 +22,19 @@ vi.mock("next/image", () => ({
 }));
 
 beforeAll(() => {
+  Object.defineProperty(HTMLMediaElement.prototype, "play", {
+    configurable: true,
+    value: vi.fn().mockResolvedValue(undefined),
+  });
+  Object.defineProperty(HTMLMediaElement.prototype, "pause", {
+    configurable: true,
+    value: vi.fn(),
+  });
+  Object.defineProperty(window, "scrollTo", {
+    configurable: true,
+    writable: true,
+    value: vi.fn(),
+  });
   if (typeof window.matchMedia !== "function") {
     Object.defineProperty(window, "matchMedia", {
       writable: true,
@@ -41,12 +53,12 @@ beforeAll(() => {
 });
 
 beforeEach(() => {
-  replaceMock.mockClear();
   currentSearch = "";
+  window.history.replaceState(null, "", "/");
 });
 
 describe("RecordShelf & ListeningRoom interactions", () => {
-  it("clicking a spine sets aria-pressed, updates wall heading, and updates URL query", () => {
+  it("clicking spines updates aria-pressed, wall heading, and URL query cleanly in sequence", () => {
     render(
       <ListeningRoom
         projects={PROJECTS}
@@ -58,6 +70,7 @@ describe("RecordShelf & ListeningRoom interactions", () => {
     const shelf = screen.getByRole("region", { name: /Record shelf/i });
     const helpdeskSpine = within(shelf).getByRole("button", { name: /helpdesk-agent/i });
     const nuSpine = within(shelf).getByRole("button", { name: /NU Laguna \(EX-05\)/i });
+    const cgiSpine = within(shelf).getByRole("button", { name: /CGI Philippines/i });
 
     expect(helpdeskSpine).toHaveAttribute("aria-pressed", "true");
     expect(nuSpine).toHaveAttribute("aria-pressed", "false");
@@ -68,7 +81,46 @@ describe("RecordShelf & ListeningRoom interactions", () => {
     expect(helpdeskSpine).toHaveAttribute("aria-pressed", "false");
     expect(screen.getAllByRole("heading", { name: "NU Laguna" }).length).toBeGreaterThanOrEqual(1);
     expect(screen.getByText(/Now playing: NU Laguna/i)).toBeInTheDocument();
-    expect(replaceMock).toHaveBeenCalledWith("/?record=nu-laguna", { scroll: false });
+    expect(window.location.search).toBe("?record=nu-laguna");
+
+    fireEvent.click(cgiSpine);
+
+    expect(cgiSpine).toHaveAttribute("aria-pressed", "true");
+    expect(nuSpine).toHaveAttribute("aria-pressed", "false");
+    expect(screen.getAllByRole("heading", { name: "CGI Philippines" }).length).toBeGreaterThanOrEqual(1);
+    expect(window.location.search).toBe("?record=cgi-philippines");
+  });
+
+  it("keeps the shelf catalogue drawer locked by default until toggled open", () => {
+    render(
+      <ListeningRoom
+        projects={PROJECTS}
+        caseStudies={CASE_STUDIES}
+        experiences={EXPERIENCE}
+      >
+        <section id="catalogue">
+          <h2>Catalogue</h2>
+        </section>
+      </ListeningRoom>,
+    );
+
+    const drawer = document.getElementById("catalogue-drawer");
+    expect(drawer).not.toBeNull();
+    expect(drawer).toHaveAttribute("hidden");
+
+    const toggleButton = screen.getByRole("button", { name: /Shelf & liner notes/i });
+    expect(toggleButton).toHaveAttribute("aria-expanded", "false");
+
+    fireEvent.click(toggleButton);
+
+    expect(drawer).not.toHaveAttribute("hidden");
+    expect(
+      screen.getByRole("button", { name: /Hide shelf/i }),
+    ).toHaveAttribute("aria-expanded", "true");
+
+    fireEvent.click(screen.getByRole("button", { name: /^Wall$/i }));
+
+    expect(drawer).toHaveAttribute("hidden");
   });
 
   it("marks all 6 decorative test-pressing spines aria-hidden and keeps 5 real shelf buttons", () => {

@@ -14,7 +14,7 @@ An AI/ML engineering portfolio laid out as a Frieren-inspired listening room in 
 | **Read the liner notes** | Case study (`A1`–`A4`) or experience highlights (`A1`–`A3`) | `/projects/[slug]`, `/#experience-ledger`, or `/#catalogue` |
 | **Drop the needle** | Live interactive sandbox (`B1`) | `/sandboxes/rag` or `/sandboxes/docextract` |
 | **Shareable mount** | Preselected wall record | `/?record=helpdesk-agent`, `docextract`, `cgi-philippines`, `msc-nu-laguna`, or `nu-laguna` |
-| **Catalogue (`Shelf`)** | Server-rendered project & experience ledgers | `/#catalogue` and `/#experience-ledger` (accessible without JS, crawlers, and keyboard users) |
+| **Catalogue (`Shelf`)** | Locked shelf & experience drawer | `/` stays locked to the room until **Shelf** or **Shelf & liner notes** is clicked (accessible without JS via `<noscript>`, crawlers, and keyboard users) |
 
 ## Routes & API Endpoints
 
@@ -41,13 +41,13 @@ An AI/ML engineering portfolio laid out as a Frieren-inspired listening room in 
 
 - **Real semantic controls**: Project spines render as `<button aria-pressed>` elements with `ArrowLeft` / `ArrowRight` roving focus and global keyboard stepping; wall CTAs are standard Next.js links.
 - **Decorative shelves**: Blank test-pressing sleeves are `aria-hidden` and non-focusable.
-- **Reduced motion**: `prefers-reduced-motion: reduce` stops the vinyl spin, disables spring travel, and switches view jumps to instant scrolling.
-- **No-JS fallback**: The full `#catalogue` benchmarks, liner-note links, and case study routes work as server-rendered HTML without client JavaScript.
+- **Reduced motion**: `prefers-reduced-motion: reduce` stops the vinyl spin, replaces the looping live wallpaper `<video>` with static `.jpg` posters (`room-day.jpg` / `room-night.jpg`), disables spring travel, and switches view jumps to instant scrolling.
+- **No-JS fallback**: The full `#catalogue` benchmarks, liner-note links, and case study routes unlock automatically via `<noscript>` without client JavaScript.
 - **Day / Night persistence**: Follows `prefers-color-scheme` on first load (`Silver Morning` vs `Night of Shooting Stars`) and persists manual toggles in `localStorage`.
 
 ## Assets, Credits & Music Slot
 
-- **Backdrops**: `public/room/room-day.jpg` and `public/room/room-night.jpg` were generated originally for this site.
+- **Live room wallpapers**: Ambient moving day and night anime room loops (`public/room/room-day.webm` / `.mp4` / `.jpg` and `public/room/room-night.webm` / `.mp4` / `.jpg`) by **[Caen on Wallsflow](https://wallsflow.com/user/Caen/)**, transcoded locally to `1920x1080` 30fps VP9 + H.264 for fast hardware-decoded web playback.
 - **Logo & Favicon**: `public/brand/logo.png` and `src/app/icon.png` are the owner's original sketch.
 - **Record sleeve marks**: `public/records/cgi.jpg`, `public/records/msc-nu-laguna.png`, and `public/records/nu-laguna.jpg` identify the owner's internship, community leadership, and university records (`EX-03`–`EX-05`); trademarks remain property of their respective owners.
 - **Motif & Palette**: Color tokens and the Blue Moon Weed emblem are adapted from the owner's `frieren-fox` theme. No official Frieren artwork or characters are included; the room palette is inspired by the series.
