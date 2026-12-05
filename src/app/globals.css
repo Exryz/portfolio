@@ -416,6 +416,31 @@ section[id] {
     radial-gradient(50% 60% at 85% 14%, rgba(236, 242, 232, 0.65) 0%, transparent 70%);
 }
 
+/* Dark high-contrast surface scope for interactive sandboxes */
+.sandbox-surface {
+  --bg: #090a0d;
+  --surface: #111318;
+  --card: #14161c;
+  --frag: #1b1e25;
+  --frag-elevated: #21252e;
+  --ink: #f3f1ea;
+  --muted: #9498a1;
+  --accent: #7ab8d6;
+  --gold: #c9a66b;
+  --emerald: #5fb894;
+  --amber: #e2b458;
+  --danger: #e47171;
+  --c-border: rgba(243, 241, 234, 0.1);
+  --c-border-hover: rgba(201, 166, 107, 0.32);
+  --c-text: #d6d4cc;
+  --c-hi: rgba(255, 255, 255, 0.06);
+  --u-border: rgba(243, 241, 234, 0.12);
+  --u-line: rgba(243, 241, 234, 0.08);
+  --u-fill: rgba(243, 241, 234, 0.045);
+  --u-fill-2: rgba(243, 241, 234, 0.08);
+  color: var(--ink);
+}
+
 /* Dark high-contrast inner product UI panel inside sandboxes & explorers */
 .ui-panel {
   background-color: var(--frag);

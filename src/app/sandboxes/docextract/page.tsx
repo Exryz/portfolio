@@ -104,10 +104,12 @@ export default function DocExtractSandboxPage() {
             </p>
           </div>
 
-          <DocExtractSandbox
-            initialResult={initialResult}
-            presets={PRESET_DOCUMENTS}
-          />
+          <div className="sandbox-surface">
+            <DocExtractSandbox
+              initialResult={initialResult}
+              presets={PRESET_DOCUMENTS}
+            />
+          </div>
         </div>
       </main>
 

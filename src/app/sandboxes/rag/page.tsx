@@ -95,7 +95,9 @@ export default function RagSandboxPage() {
             </p>
           </div>
 
-          <RagSandbox initialResult={initialResult} presets={PRESET_EVAL_QUERIES} />
+          <div className="sandbox-surface">
+            <RagSandbox initialResult={initialResult} presets={PRESET_EVAL_QUERIES} />
+          </div>
         </div>
       </main>
 
