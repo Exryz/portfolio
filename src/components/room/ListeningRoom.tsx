@@ -1,14 +1,24 @@
 "use client";
 
-import Image from "next/image";
-import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { ChevronDown } from "lucide-react";
+import {
+  Suspense,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type MouseEvent,
+  type ReactNode,
+} from "react";
 import { MotionConfig, useReducedMotion } from "motion/react";
 import type { CaseStudy } from "@/data/case-studies";
 import { EXPERIENCE, type ExperienceEntry, type PortfolioProject } from "@/data/portfolio";
 import { buildWallRecords, type RecordSlug } from "@/data/records";
 import { NowPlaying } from "./NowPlaying";
 import { RecordShelf } from "./RecordShelf";
+import { RoomBackdrop } from "./RoomBackdrop";
 import { TopBar, type RoomTheme } from "./TopBar";
 import { WallStage } from "./WallStage";
 
@@ -16,6 +26,7 @@ interface ListeningRoomProps {
   projects: readonly PortfolioProject[];
   caseStudies: readonly CaseStudy[];
   experiences?: readonly ExperienceEntry[];
+  children?: ReactNode;
 }
 
 function isValidSlug(
@@ -29,8 +40,8 @@ function ListeningRoomInner({
   projects,
   caseStudies,
   experiences = EXPERIENCE,
+  children,
 }: ListeningRoomProps) {
-  const router = useRouter();
   const searchParams = useSearchParams();
   const prefersReducedMotion = useReducedMotion();
 
@@ -51,13 +62,73 @@ function ListeningRoomInner({
   const [userSpinPreference, setUserSpinPreference] = useState(true);
   const [theme, setTheme] = useState<RoomTheme>("day");
   const [activeSection, setActiveSection] = useState<"wall" | "shelf">("wall");
+  const [isShelfOpen, setIsShelfOpen] = useState(false);
+
+  const lastSyncedParamRef = useRef<string | null>(paramSlug);
+  const closeTimerRef = useRef<number | null>(null);
+  const rafOneRef = useRef<number | null>(null);
+  const rafTwoRef = useRef<number | null>(null);
+
+  const clearCloseTimer = useCallback(() => {
+    if (closeTimerRef.current !== null && typeof window !== "undefined") {
+      window.clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
+  }, []);
+
+  const clearOpenFrames = useCallback(() => {
+    if (typeof window === "undefined") return;
+    if (rafOneRef.current !== null) {
+      window.cancelAnimationFrame(rafOneRef.current);
+      rafOneRef.current = null;
+    }
+    if (rafTwoRef.current !== null) {
+      window.cancelAnimationFrame(rafTwoRef.current);
+      rafTwoRef.current = null;
+    }
+  }, []);
 
   useEffect(() => {
-    if (isValidSlug(paramSlug, validSlugs) && paramSlug !== mountedSlug) {
+    return () => {
+      clearCloseTimer();
+      clearOpenFrames();
+    };
+  }, [clearCloseTimer, clearOpenFrames]);
+
+  useEffect(() => {
+    if (paramSlug === lastSyncedParamRef.current) return;
+    lastSyncedParamRef.current = paramSlug;
+    if (isValidSlug(paramSlug, validSlugs)) {
       setMountedSlug(paramSlug);
       setActiveTrackIndex(0);
     }
-  }, [paramSlug, validSlugs, mountedSlug]);
+  }, [paramSlug, validSlugs]);
+
+  useEffect(() => {
+    const onPopState = () => {
+      const nextParam = new URLSearchParams(window.location.search).get("record");
+      lastSyncedParamRef.current = nextParam;
+      if (isValidSlug(nextParam, validSlugs)) {
+        setMountedSlug(nextParam);
+        setActiveTrackIndex(0);
+      }
+    };
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, [validSlugs]);
+
+  useEffect(() => {
+    const preloadSrcs = [
+      "/records/cgi.jpg",
+      "/records/msc-nu-laguna.png",
+      "/records/nu-laguna.jpg",
+    ];
+    for (const src of preloadSrcs) {
+      const img = new window.Image();
+      img.decoding = "async";
+      img.src = src;
+    }
+  }, []);
 
   useEffect(() => {
     const attr = document.documentElement.getAttribute("data-theme");
@@ -93,15 +164,15 @@ function ListeningRoomInner({
 
   const activeRecord = records[activeIndex] ?? records[0];
 
-  const handleSelectRecord = useCallback(
-    (slug: RecordSlug) => {
-      setMountedSlug(slug);
-      setActiveTrackIndex(0);
-      setUserSpinPreference(true);
-      router.replace(`/?record=${slug}`, { scroll: false });
-    },
-    [router],
-  );
+  const handleSelectRecord = useCallback((slug: RecordSlug) => {
+    setMountedSlug(slug);
+    setActiveTrackIndex(0);
+    setUserSpinPreference(true);
+    lastSyncedParamRef.current = slug;
+    if (typeof window !== "undefined") {
+      window.history.replaceState(null, "", `/?record=${slug}`);
+    }
+  }, []);
 
   const stepRecord = useCallback(
     (delta: number) => {
@@ -115,18 +186,118 @@ function ListeningRoomInner({
     [activeIndex, handleSelectRecord, records],
   );
 
-  const handleScrollToSection = useCallback(
-    (section: "wall" | "shelf") => {
-      setActiveSection(section);
-      const targetId = section === "shelf" ? "catalogue" : "top";
-      const el = document.getElementById(targetId);
-      if (!el) return;
-      el.scrollIntoView({
-        behavior: prefersReducedMotion ? "auto" : "smooth",
-        block: "start",
+  const openShelf = useCallback(
+    (targetId = "catalogue") => {
+      clearCloseTimer();
+      clearOpenFrames();
+      setIsShelfOpen(true);
+      setActiveSection("shelf");
+      if (typeof window === "undefined") return;
+
+      rafOneRef.current = window.requestAnimationFrame(() => {
+        rafTwoRef.current = window.requestAnimationFrame(() => {
+          const el = document.getElementById(targetId);
+          if (el && typeof el.scrollIntoView === "function") {
+            el.scrollIntoView({
+              behavior: prefersReducedMotion ? "auto" : "smooth",
+              block: "start",
+            });
+          }
+        });
       });
     },
-    [prefersReducedMotion],
+    [clearCloseTimer, clearOpenFrames, prefersReducedMotion],
+  );
+
+  const closeShelfToWall = useCallback(() => {
+    clearCloseTimer();
+    clearOpenFrames();
+    setActiveSection("wall");
+
+    if (
+      typeof window === "undefined" ||
+      prefersReducedMotion ||
+      window.scrollY <= 8
+    ) {
+      if (typeof window !== "undefined" && typeof window.scrollTo === "function") {
+        try {
+          window.scrollTo({ top: 0, behavior: "auto" });
+        } catch {
+          // Ignore unimplemented scrollTo in jsdom
+        }
+      }
+      setIsShelfOpen(false);
+      return;
+    }
+
+    if (typeof window.scrollTo === "function") {
+      try {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } catch {
+        // Ignore unimplemented scrollTo in jsdom
+      }
+    }
+    const onScrollCheck = () => {
+      if (window.scrollY <= 8) {
+        window.removeEventListener("scroll", onScrollCheck);
+        clearCloseTimer();
+        setIsShelfOpen(false);
+      }
+    };
+    window.addEventListener("scroll", onScrollCheck, { passive: true });
+    closeTimerRef.current = window.setTimeout(() => {
+      window.removeEventListener("scroll", onScrollCheck);
+      closeTimerRef.current = null;
+      setIsShelfOpen(false);
+    }, 420);
+  }, [clearCloseTimer, clearOpenFrames, prefersReducedMotion]);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const hash = window.location.hash.replace(/^#/, "");
+    if (
+      hash === "catalogue" ||
+      hash === "experience-ledger" ||
+      hash.startsWith("record-")
+    ) {
+      openShelf(hash);
+    }
+  }, [openShelf]);
+
+  const handleScrollToSection = useCallback(
+    (section: "wall" | "shelf") => {
+      if (section === "shelf") {
+        openShelf("catalogue");
+      } else {
+        closeShelfToWall();
+      }
+    },
+    [openShelf, closeShelfToWall],
+  );
+
+  const handleDrawerClick = useCallback(
+    (e: MouseEvent<HTMLDivElement>) => {
+      const target = (e.target as HTMLElement | null)?.closest("a");
+      if (!target) return;
+      const href = target.getAttribute("href");
+      if (!href) return;
+
+      if (href === "#top") {
+        e.preventDefault();
+        closeShelfToWall();
+        return;
+      }
+
+      if (href.startsWith("/?record=")) {
+        const slugParam = new URLSearchParams(href.slice(2)).get("record");
+        if (isValidSlug(slugParam, validSlugs)) {
+          e.preventDefault();
+          handleSelectRecord(slugParam);
+          closeShelfToWall();
+        }
+      }
+    },
+    [closeShelfToWall, handleSelectRecord, validSlugs],
   );
 
   useEffect(() => {
@@ -154,27 +325,11 @@ function ListeningRoomInner({
     <MotionConfig reducedMotion="user">
       <div
         id="top"
-        className="relative flex min-h-dvh w-full flex-col overflow-hidden bg-[var(--fr-bg)] md:h-dvh md:min-h-[640px]"
+        className="relative flex h-dvh min-h-[620px] w-full flex-col overflow-hidden bg-[var(--fr-bg)] md:min-h-[640px]"
       >
-        <Image
-          src="/room/room-day.jpg"
-          alt=""
-          fill
-          sizes="100vw"
-          priority={theme === "day"}
-          className={`pointer-events-none object-cover object-center transition-opacity duration-500 ${
-            theme === "day" ? "opacity-100" : "opacity-0"
-          }`}
-        />
-        <Image
-          src="/room/room-night.jpg"
-          alt=""
-          fill
-          sizes="100vw"
-          priority={theme === "night"}
-          className={`pointer-events-none object-cover object-center transition-opacity duration-500 ${
-            theme === "night" ? "opacity-100" : "opacity-0"
-          }`}
+        <RoomBackdrop
+          theme={theme}
+          reducedMotion={Boolean(prefersReducedMotion)}
         />
 
         <TopBar
@@ -189,6 +344,7 @@ function ListeningRoomInner({
           isSpinning={isSpinning}
           activeTrackIndex={activeTrackIndex}
           onToggleSpin={() => setUserSpinPreference((prev) => !prev)}
+          onNavigateHash={openShelf}
         />
 
         <NowPlaying
@@ -204,7 +360,38 @@ function ListeningRoomInner({
           mountedSlug={activeRecord.slug}
           onSelectRecord={handleSelectRecord}
         />
+
+        {/* Down-arrow toggle that reveals the locked shelf & experience ledger */}
+        <div className="pointer-events-none relative z-30 flex justify-center pb-3 md:absolute md:inset-x-0 md:bottom-[clamp(8px,1.4vh,16px)] md:pb-0">
+          <button
+            type="button"
+            onClick={() =>
+              isShelfOpen ? closeShelfToWall() : openShelf("catalogue")
+            }
+            aria-expanded={isShelfOpen}
+            aria-controls="catalogue-drawer"
+            className="btn-press pointer-events-auto inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[var(--room-chrome-border)] bg-[var(--room-chrome-bg)] px-3.5 py-1 text-[11px] font-semibold text-[var(--wall-ink)] shadow-sm backdrop-blur-md hover:border-[var(--fr-accent)]"
+          >
+            <span>{isShelfOpen ? "Hide shelf" : "Shelf & liner notes"}</span>
+            <ChevronDown
+              className={`h-3.5 w-3.5 transition-transform duration-200 ${
+                isShelfOpen ? "rotate-180" : ""
+              }`}
+              aria-hidden="true"
+            />
+          </button>
+        </div>
       </div>
+
+      {children && (
+        <div
+          id="catalogue-drawer"
+          hidden={!isShelfOpen}
+          onClick={handleDrawerClick}
+        >
+          {children}
+        </div>
+      )}
     </MotionConfig>
   );
 }
@@ -213,42 +400,47 @@ function ListeningRoomFallback({
   projects,
   caseStudies,
   experiences = EXPERIENCE,
+  children,
 }: ListeningRoomProps) {
   const records = buildWallRecords(projects, caseStudies, experiences);
   const firstRecord = records[0];
   if (!firstRecord) return null;
 
   return (
-    <div
-      id="top"
-      className="relative flex min-h-dvh w-full flex-col overflow-hidden bg-[var(--fr-bg)] md:h-dvh md:min-h-[640px]"
-    >
-      <Image
-        src="/room/room-day.jpg"
-        alt=""
-        fill
-        sizes="100vw"
-        priority
-        className="pointer-events-none object-cover object-center"
-      />
-      <TopBar
-        theme="day"
-        onToggleTheme={() => {}}
-        activeSection="wall"
-        onScrollToSection={() => {}}
-      />
-      <WallStage
-        record={firstRecord}
-        isSpinning={false}
-        activeTrackIndex={0}
-        onToggleSpin={() => {}}
-      />
-      <RecordShelf
-        records={records}
-        mountedSlug={firstRecord.slug}
-        onSelectRecord={() => {}}
-      />
-    </div>
+    <>
+      <div
+        id="top"
+        className="relative flex h-dvh min-h-[620px] w-full flex-col overflow-hidden bg-[var(--fr-bg)] md:min-h-[640px]"
+      >
+        <img
+          src="/room/room-day.jpg"
+          alt=""
+          className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center"
+        />
+        <TopBar
+          theme="day"
+          onToggleTheme={() => {}}
+          activeSection="wall"
+          onScrollToSection={() => {}}
+        />
+        <WallStage
+          record={firstRecord}
+          isSpinning={false}
+          activeTrackIndex={0}
+          onToggleSpin={() => {}}
+        />
+        <RecordShelf
+          records={records}
+          mountedSlug={firstRecord.slug}
+          onSelectRecord={() => {}}
+        />
+      </div>
+      {children && (
+        <div id="catalogue-drawer" hidden>
+          {children}
+        </div>
+      )}
+    </>
   );
 }
 

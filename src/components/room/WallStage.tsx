@@ -13,16 +13,19 @@ interface WallStageProps {
   isSpinning: boolean;
   activeTrackIndex: number;
   onToggleSpin: () => void;
+  onNavigateHash?: (hashId: string) => void;
 }
 
 function CtaLink({
   cta,
   variant,
   accentColor,
+  onNavigateHash,
 }: {
   cta: RecordCta;
   variant: "primary" | "secondary";
   accentColor: string;
+  onNavigateHash?: (hashId: string) => void;
 }) {
   const isPrimary = variant === "primary";
   const classes = isPrimary
@@ -45,9 +48,13 @@ function CtaLink({
       <a
         href={`#${hashId}`}
         onClick={(e) => {
+          e.preventDefault();
+          if (onNavigateHash) {
+            onNavigateHash(hashId);
+            return;
+          }
           const el = document.getElementById(hashId);
           if (el) {
-            e.preventDefault();
             el.scrollIntoView({ behavior: "smooth", block: "start" });
           }
         }}
@@ -82,6 +89,7 @@ export function WallStage({
   isSpinning,
   activeTrackIndex,
   onToggleSpin,
+  onNavigateHash,
 }: WallStageProps) {
   const { catalogNo, eyebrow, title, subtitle, summary, stack, tracks, theme } = record;
   const currentTrack = tracks[activeTrackIndex] ?? tracks[0];
@@ -89,24 +97,24 @@ export function WallStage({
   return (
     <section
       aria-label="Mounted project record"
-      className="pointer-events-none relative z-10 flex flex-1 flex-col items-center justify-center px-5 pt-16 pb-2 md:absolute md:inset-x-0 md:top-[clamp(66px,11vh,108px)] md:bottom-[clamp(172px,24vh,234px)] md:pr-[clamp(20px,3vw,44px)] md:pl-[clamp(120px,14vw,204px)] md:pt-0 md:pb-0"
+      className="pointer-events-none relative z-10 flex flex-1 flex-col items-center justify-center px-5 pt-4 pb-2 md:absolute md:inset-x-0 md:top-[clamp(66px,11vh,108px)] md:bottom-[clamp(172px,24vh,234px)] md:pr-[clamp(20px,3vw,44px)] md:pl-[clamp(96px,11vw,180px)] md:pt-0 md:pb-0"
     >
-      <div className="flex w-full max-w-[920px] flex-col items-center justify-center gap-6 md:flex-row md:gap-[clamp(20px,3vw,42px)]">
-        {/* Desktop Left Typography Block + CTAs */}
-        <div className="pointer-events-auto hidden w-[clamp(216px,22vw,286px)] shrink-0 self-end pb-1 md:block">
-          <AnimatePresence mode="popLayout">
+      <div className="flex w-full max-w-[960px] flex-col items-center justify-center gap-4 md:flex-row md:gap-[clamp(20px,3vw,42px)]">
+        {/* Desktop Left Typography Block + CTAs inside stationary frosted card */}
+        <div className="pointer-events-auto hidden w-[clamp(240px,25vw,312px)] shrink-0 self-center rounded-2xl border border-[var(--room-chrome-border)] bg-[var(--room-chrome-bg)] p-5 shadow-[0_18px_42px_-12px_rgba(12,16,26,0.28)] backdrop-blur-xl md:block">
+          <AnimatePresence mode="wait" initial={false}>
             <motion.div
               key={record.slug}
-              initial={{ opacity: 0, y: 8, filter: "blur(2px)" }}
-              animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-              exit={{ opacity: 0, y: -8, filter: "blur(2px)" }}
-              transition={{ duration: 0.24, ease: [0.23, 1, 0.32, 1] }}
+              initial={{ opacity: 0, y: 4 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -4 }}
+              transition={{ duration: 0.13, ease: [0.23, 1, 0.32, 1] }}
             >
               <p className="font-mono-code text-[11px] font-medium tracking-[0.14em] text-[var(--wall-muted)] uppercase">
                 {eyebrow}
               </p>
 
-              <h1 className="mt-1.5 font-display text-[clamp(1.65rem,2.5vw,2.35rem)] leading-[0.98] font-medium text-[var(--wall-ink)]">
+              <h1 className="mt-1.5 font-display text-[clamp(1.6rem,2.4vw,2.2rem)] leading-[1.02] font-medium text-[var(--wall-ink)]">
                 {title}
               </h1>
 
@@ -129,7 +137,7 @@ export function WallStage({
                 {stack.slice(0, 4).map((tech) => (
                   <span
                     key={tech}
-                    className="rounded-md border border-[var(--room-chrome-border)] bg-[var(--room-chrome-bg)] px-2 py-0.5 font-mono-code text-[10.5px] text-[var(--wall-ink)] backdrop-blur-sm"
+                    className="rounded-md border border-[var(--room-chrome-border)] bg-[var(--fr-bg)]/65 px-2 py-0.5 font-mono-code text-[10.5px] text-[var(--wall-ink)]"
                   >
                     {tech}
                   </span>
@@ -141,11 +149,13 @@ export function WallStage({
                   cta={record.primaryCta}
                   variant="primary"
                   accentColor={theme.accentPrimary}
+                  onNavigateHash={onNavigateHash}
                 />
                 <CtaLink
                   cta={record.secondaryCta}
                   variant="secondary"
                   accentColor={theme.accentPrimary}
+                  onNavigateHash={onNavigateHash}
                 />
               </div>
             </motion.div>
@@ -153,7 +163,7 @@ export function WallStage({
         </div>
 
         {/* Center Mounted Sleeve + Sliding Vinyl Disc + Wall Tonearm */}
-        <div className="pointer-events-auto relative mr-10 aspect-square w-[clamp(172px,46vw,210px)] shrink-0 select-none md:mr-[clamp(48px,7vw,98px)] md:w-[clamp(200px,21.5vw,258px)]">
+        <div className="pointer-events-auto relative mr-10 aspect-square w-[clamp(148px,40vw,196px)] shrink-0 select-none md:mr-[clamp(48px,7vw,98px)] md:w-[clamp(200px,21.5vw,258px)]">
           <motion.div
             onClick={onToggleSpin}
             aria-hidden="true"
@@ -174,17 +184,17 @@ export function WallStage({
           <div
             onClick={onToggleSpin}
             aria-hidden="true"
-            className="relative z-10 h-full w-full cursor-pointer overflow-hidden rounded-[4px]"
+            className="relative z-10 h-full w-full cursor-pointer overflow-hidden rounded-[4px] bg-[var(--fr-surface)]"
             style={{ boxShadow: "var(--sleeve-shadow)" }}
           >
-            <AnimatePresence mode="popLayout">
+            <AnimatePresence initial={false}>
               <motion.div
                 key={record.slug}
-                initial={{ opacity: 0, scale: 0.97 }}
+                initial={{ opacity: 0, scale: 0.985 }}
                 animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.98 }}
-                transition={{ duration: 0.26, ease: [0.23, 1, 0.32, 1] }}
-                className="h-full w-full"
+                exit={{ opacity: 1, transition: { duration: 0.18 } }}
+                transition={{ duration: 0.18, ease: [0.23, 1, 0.32, 1] }}
+                className="absolute inset-0 h-full w-full"
               >
                 <ProjectSleeve
                   slug={record.slug}
@@ -203,44 +213,46 @@ export function WallStage({
           />
         </div>
 
-        {/* Mobile (<768px) Typography + CTAs cleanly stacked below centered sleeve */}
-        <div className="pointer-events-auto w-full max-w-md text-center md:hidden">
-          <p className="font-mono-code text-[11px] font-medium tracking-[0.14em] text-[var(--wall-muted)] uppercase">
+        {/* Mobile (<768px) Typography + CTAs inside frosted card below centered sleeve */}
+        <div className="pointer-events-auto w-full max-w-md rounded-2xl border border-[var(--room-chrome-border)] bg-[var(--room-chrome-bg)] p-3.5 text-center shadow-[0_14px_32px_-10px_rgba(12,16,26,0.24)] backdrop-blur-xl md:hidden">
+          <p className="font-mono-code text-[10.5px] font-medium tracking-[0.14em] text-[var(--wall-muted)] uppercase">
             {eyebrow} · {currentTrack?.code} {currentTrack?.title}
           </p>
           <h1 className="mt-1 font-display text-2xl font-medium text-[var(--wall-ink)]">
             {title}
           </h1>
           {subtitle && (
-            <p className="mt-0.5 font-mono-code text-[11px] text-[var(--wall-muted)]">
+            <p className="mt-0.5 font-mono-code text-[10.5px] text-[var(--wall-muted)]">
               {subtitle}
             </p>
           )}
-          <p className="mt-1.5 line-clamp-2 text-[13px] leading-relaxed text-[var(--wall-muted)]">
+          <p className="mt-1.5 line-clamp-2 text-[12.5px] leading-relaxed text-[var(--wall-muted)]">
             {summary}
           </p>
 
-          <div className="mt-2.5 flex flex-wrap justify-center gap-1.5">
+          <div className="mt-2 flex flex-wrap justify-center gap-1.5">
             {stack.slice(0, 4).map((tech) => (
               <span
                 key={tech}
-                className="rounded-md border border-[var(--room-chrome-border)] bg-[var(--room-chrome-bg)] px-2 py-0.5 font-mono-code text-[10px] text-[var(--wall-ink)]"
+                className="rounded-md border border-[var(--room-chrome-border)] bg-[var(--fr-bg)]/65 px-2 py-0.5 font-mono-code text-[10px] text-[var(--wall-ink)]"
               >
                 {tech}
               </span>
             ))}
           </div>
 
-          <div className="mt-3.5 flex flex-wrap items-center justify-center gap-2.5">
+          <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
             <CtaLink
               cta={record.primaryCta}
               variant="primary"
               accentColor={theme.accentPrimary}
+              onNavigateHash={onNavigateHash}
             />
             <CtaLink
               cta={record.secondaryCta}
               variant="secondary"
               accentColor={theme.accentPrimary}
+              onNavigateHash={onNavigateHash}
             />
           </div>
         </div>
