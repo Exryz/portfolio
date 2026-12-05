@@ -1,18 +1,55 @@
 import "@testing-library/jest-dom/vitest";
-import { fireEvent, render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { render, screen, within } from "@testing-library/react";
+import type { ComponentProps } from "react";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 import HomePage from "@/app/page";
 import {
+  EXPERIENCE,
   PROFILE,
   PROJECTS,
+  getExperienceById,
   getProjectById,
   getTotalAutomatedTests,
 } from "@/data/portfolio";
 
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ replace: vi.fn() }),
+  useSearchParams: () => new URLSearchParams(),
+}));
+
+vi.mock("next/image", () => ({
+  default: ({ alt = "", ...props }: ComponentProps<"img"> & { fill?: boolean; priority?: boolean }) => {
+    const { fill: _fill, priority: _priority, ...imgProps } = props;
+    return <img alt={alt} {...imgProps} />;
+  },
+}));
+
+beforeAll(() => {
+  if (typeof window.matchMedia !== "function") {
+    Object.defineProperty(window, "matchMedia", {
+      writable: true,
+      value: vi.fn().mockImplementation((query: string) => ({
+        matches: false,
+        media: query,
+        onchange: null,
+        addListener: vi.fn(),
+        removeListener: vi.fn(),
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+        dispatchEvent: vi.fn(),
+      })),
+    });
+  }
+});
+
 describe("portfolio domain model", () => {
-  it("exposes Exeryze profile handle and both flagship projects", () => {
+  it("exposes Exeryze profile handle, flagship projects, and experience records", () => {
     expect(PROFILE.handle).toBe("Exeryze");
     expect(PROJECTS).toHaveLength(2);
+    expect(EXPERIENCE).toHaveLength(3);
+    expect(getExperienceById("nu-laguna")?.organization).toBe("National University Laguna");
+    expect(getExperienceById("cgi-philippines")?.role).toBe("AI/ML Intern");
+    expect(getExperienceById("msc-nu-laguna")?.role).toBe("AI/ML Lead");
   });
 
   it("exposes verified metrics for helpdesk-agent and docextract", () => {
@@ -29,14 +66,40 @@ describe("portfolio domain model", () => {
 });
 
 describe("HomePage", () => {
-  it("renders project titles, benchmark metrics, and GitHub links", () => {
+  it("renders all 5 shelf buttons, wall CTAs, benchmark ledger, and experience liner notes", () => {
     render(<HomePage />);
 
-    expect(screen.getByText(/135 automated tests across RAG, MCP & Document AI/i)).toBeInTheDocument();
-    expect(screen.getAllByText("helpdesk-agent").length).toBeGreaterThanOrEqual(1);
-    expect(screen.getAllByText("docextract").length).toBeGreaterThanOrEqual(1);
-    expect(screen.getAllByText("99.1%").length).toBeGreaterThanOrEqual(1);
-    expect(screen.getAllByText("0.966").length).toBeGreaterThanOrEqual(1);
+    const shelf = screen.getByRole("region", { name: /Record shelf/i });
+    expect(within(shelf).getByRole("button", { name: /helpdesk-agent/i })).toBeInTheDocument();
+    expect(within(shelf).getByRole("button", { name: /docextract/i })).toBeInTheDocument();
+    expect(within(shelf).getByRole("button", { name: /CGI Philippines/i })).toBeInTheDocument();
+    expect(within(shelf).getByRole("button", { name: /MSC – NU Laguna/i })).toBeInTheDocument();
+    expect(within(shelf).getByRole("button", { name: /NU Laguna \(EX-05\)/i })).toBeInTheDocument();
+
+    const wall = screen.getByRole("region", { name: /Mounted project record/i });
+    const wallLinks = within(wall)
+      .getAllByRole("link")
+      .map((el) => el.getAttribute("href"));
+    expect(wallLinks).toContain("/projects/helpdesk-agent");
+    expect(wallLinks).toContain("/sandboxes/rag");
+
+    const catalogue = document.getElementById("catalogue");
+    expect(catalogue).not.toBeNull();
+    if (catalogue) {
+      expect(
+        within(catalogue).getByText(/135 automated tests across RAG, MCP & Document AI/i),
+      ).toBeInTheDocument();
+      expect(within(catalogue).getAllByText("99.1%").length).toBeGreaterThanOrEqual(1);
+      expect(within(catalogue).getAllByText("0.966").length).toBeGreaterThanOrEqual(1);
+      expect(within(catalogue).getByText("CGI Philippines Inc.")).toBeInTheDocument();
+      expect(
+        within(catalogue).getByText("Microsoft Student Community – NU Laguna"),
+      ).toBeInTheDocument();
+      expect(within(catalogue).getByText("National University Laguna")).toBeInTheDocument();
+      expect(
+        within(catalogue).getByText(/Real-Time Exercise Form Assessment Using CNN-LSTM and MobileNetV2/i),
+      ).toBeInTheDocument();
+    }
 
     const links = screen.getAllByRole("link").map((el) => el.getAttribute("href"));
     expect(links).toContain("https://github.com/Exryz");
@@ -46,26 +109,5 @@ describe("HomePage", () => {
     expect(links).toContain("/sandboxes/docextract");
     expect(links).toContain("/projects/helpdesk-agent");
     expect(links).toContain("/projects/docextract");
-  });
-
-  it("supports interactive scenario switching, repair patch toggle, and bbox review toggle", () => {
-    render(<HomePage />);
-
-    fireEvent.click(screen.getByRole("button", { name: /INV-2026-0419\.pdf/i }));
-    expect(screen.getByText(/Decimal Validation: 7\/7 rules passed/i)).toBeInTheDocument();
-
-    fireEvent.click(screen.getByRole("button", { name: /Pass 1: Fault/i }));
-    expect(
-      screen.getByText(/Fault Injected: subtotal_math discrepancy caught deterministically/i),
-    ).toBeInTheDocument();
-
-    fireEvent.click(screen.getByRole("button", { name: /REC-2026-0891\.png/i }));
-    expect(screen.getByText("REC-2026-0891.png")).toBeInTheDocument();
-
-    fireEvent.click(screen.getByRole("button", { name: /Apply repair patch/i }));
-    expect(screen.getByRole("button", { name: /Applied · 7\/7 rules/i })).toBeInTheDocument();
-
-    fireEvent.click(screen.getByRole("button", { name: /Approve extraction/i }));
-    expect(screen.getByRole("button", { name: /Flagged for review/i })).toBeInTheDocument();
   });
 });

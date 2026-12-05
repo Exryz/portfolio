@@ -1,16 +1,30 @@
 # Exeryze — AI/ML Engineer Portfolio
 
-Interactive Next.js 15 portfolio showcasing grounded RAG + `stdio` MCP automation (**[helpdesk-agent](https://github.com/Exryz/helpdesk-agent)**) and verified Document AI validation pipelines (**[docextract](https://github.com/Exryz/docextract)**), featuring live route-handler sandboxes, architecture deep-dive explorers, and benchmark ledgers.
+An AI/ML engineering portfolio laid out as a Frieren-inspired listening room in Next.js 15. Five themed records sit on the shelf alongside six test-pressing sleeves: **[helpdesk-agent](https://github.com/Exryz/helpdesk-agent)** (`EX-01`), **[docextract](https://github.com/Exryz/docextract)** (`EX-02`), **CGI Philippines** (`EX-03` internship), **MSC – NU Laguna** (`EX-04` organization leadership), and **NU Laguna** (`EX-05` education).
+
+| Silver Morning (Day) | Night of Shooting Stars (Night) |
+| :--- | :--- |
+| ![Silver Morning listening room](docs/screenshots/room-day.png) | ![Night of Shooting Stars listening room](docs/screenshots/room-night.png) |
+
+## How the Room Maps to the Work
+
+| Room Element | Role in Portfolio | Route / Behavior |
+| :--- | :--- | :--- |
+| **Record on Shelf** | Flagship AI systems (`EX-01`–`EX-02`) & background (`EX-03`–`EX-05`) | Hover lifts spine; click mounts themed sleeve, slides custom-ringed vinyl disc, and drops tonearm |
+| **Read the liner notes** | Case study (`A1`–`A4`) or experience highlights (`A1`–`A3`) | `/projects/[slug]`, `/#experience-ledger`, or `/#catalogue` |
+| **Drop the needle** | Live interactive sandbox (`B1`) | `/sandboxes/rag` or `/sandboxes/docextract` |
+| **Shareable mount** | Preselected wall record | `/?record=helpdesk-agent`, `docextract`, `cgi-philippines`, `msc-nu-laguna`, or `nu-laguna` |
+| **Catalogue (`Shelf`)** | Server-rendered project & experience ledgers | `/#catalogue` and `/#experience-ledger` (accessible without JS, crawlers, and keyboard users) |
 
 ## Routes & API Endpoints
 
 | Path | Kind | Purpose |
 | :--- | :--- | :--- |
-| `/` | Static | Interactive painterly workbench, verified benchmark ledgers, and system cards |
+| `/` | Static | Interactive listening room (`Wall`), `#catalogue`, and `#experience-ledger` (`Shelf`) |
 | `/sandboxes/rag` | Static + Live API | Hybrid Okapi BM25 (`k1=1.5`, `b=0.75`) + dense cosine + RRF (`k=60`) + `stdio` MCP dispatch |
 | `/sandboxes/docextract` | Static + Live API | Clickable normalized `[0, 1]` OCR bbox canvas, 7 deterministic `BigInt` decimal rules, ISO-7064 IBAN mod-97, and Pass 1 -> Pass 2 repair loop |
-| `/projects/helpdesk-agent` | SSG | 5-stage pipeline contract explorer, retrieval comparison ledger, and production trade-offs |
-| `/projects/docextract` | SSG | 5-stage OCR/repair explorer, 24-doc synthetic eval breakdown, and confidence-gating trade-offs |
+| `/projects/helpdesk-agent` | SSG | Liner-notes deep dive (`A1`–`A4`), 5-stage contract explorer, retrieval comparison ledger, and trade-offs |
+| `/projects/docextract` | SSG | Liner-notes deep dive (`A1`–`A4`), 5-stage OCR/repair explorer, 24-doc synthetic eval breakdown, and confidence-gating trade-offs |
 | `/api/sandboxes/rag` | Dynamic (`GET`/`POST`) | Validated hybrid RAG + RRF + MCP JSON-RPC route handler |
 | `/api/sandboxes/docextract` | Dynamic (`GET`/`POST`) | Validated exact-decimal validator & deterministic repair handler (`Cache-Control: no-store`) |
 | `/opengraph-image` | Static (`image/png`) | Offline-deterministic 1200x630 OpenGraph preview card (`next/og`) |
@@ -22,6 +36,22 @@ Interactive Next.js 15 portfolio showcasing grounded RAG + `stdio` MCP automatio
 | :--- | :--- | :--- | :--- |
 | **helpdesk-agent** | `100.0%` Hit@4 across all modes, `0.9820` Dense MRR, `0.9662` Hybrid Rerank MRR (`37` retrieval queries) | `89` pytest + Chromium Playwright | [Exryz/helpdesk-agent](https://github.com/Exryz/helpdesk-agent) |
 | **docextract** | `100.0%` Fault Catch & Clean Auto-Approval (`24` offline synthetic docs, `14.9 ms` mean), `99.1%` Bbox Grounding | `46` pytest + `mypy --strict` | [Exryz/docextract](https://github.com/Exryz/docextract) |
+
+## Accessibility & Theme Behavior
+
+- **Real semantic controls**: Project spines render as `<button aria-pressed>` elements with `ArrowLeft` / `ArrowRight` roving focus and global keyboard stepping; wall CTAs are standard Next.js links.
+- **Decorative shelves**: Blank test-pressing sleeves are `aria-hidden` and non-focusable.
+- **Reduced motion**: `prefers-reduced-motion: reduce` stops the vinyl spin, disables spring travel, and switches view jumps to instant scrolling.
+- **No-JS fallback**: The full `#catalogue` benchmarks, liner-note links, and case study routes work as server-rendered HTML without client JavaScript.
+- **Day / Night persistence**: Follows `prefers-color-scheme` on first load (`Silver Morning` vs `Night of Shooting Stars`) and persists manual toggles in `localStorage`.
+
+## Assets, Credits & Music Slot
+
+- **Backdrops**: `public/room/room-day.jpg` and `public/room/room-night.jpg` were generated originally for this site.
+- **Logo & Favicon**: `public/brand/logo.png` and `src/app/icon.png` are the owner's original sketch.
+- **Record sleeve marks**: `public/records/cgi.jpg`, `public/records/msc-nu-laguna.png`, and `public/records/nu-laguna.jpg` identify the owner's internship, community leadership, and university records (`EX-03`–`EX-05`); trademarks remain property of their respective owners.
+- **Motif & Palette**: Color tokens and the Blue Moon Weed emblem are adapted from the owner's `frieren-fox` theme. No official Frieren artwork or characters are included; the room palette is inspired by the series.
+- **Music slot**: `src/data/listening.ts` exposes an optional `LISTENING` slot for future personal tracks and audio (selection pending; no audio ships yet).
 
 ## Local Development & Verification
 

@@ -1,4 +1,6 @@
 export type ProjectId = "helpdesk-agent" | "docextract";
+export type ExperienceId = "cgi-philippines" | "msc-nu-laguna" | "nu-laguna";
+export type ExperienceKind = "internship" | "organization" | "education";
 
 export interface MetricItem {
   readonly label: string;
@@ -18,6 +20,28 @@ export interface PortfolioProject {
   readonly metrics: readonly MetricItem[];
   readonly architectureNodes?: readonly string[];
   readonly validationRules?: readonly string[];
+}
+
+export interface ExperienceHighlight {
+  readonly code: string;
+  readonly title: string;
+  readonly detail: string;
+}
+
+export interface ExperienceEntry {
+  readonly id: ExperienceId;
+  readonly kind: ExperienceKind;
+  readonly catalogNo: string;
+  readonly organization: string;
+  readonly shortName: string;
+  readonly role: string;
+  readonly period: string;
+  readonly location: string;
+  readonly summary: string;
+  readonly stack: readonly string[];
+  readonly highlights: readonly ExperienceHighlight[];
+  readonly relatedHref?: string;
+  readonly relatedLabel?: string;
 }
 
 export const PROFILE = {
@@ -108,8 +132,136 @@ export const PROJECTS: readonly PortfolioProject[] = [
   },
 ] as const;
 
+export const EXPERIENCE: readonly ExperienceEntry[] = [
+  {
+    id: "cgi-philippines",
+    kind: "internship",
+    catalogNo: "EX-03",
+    organization: "CGI Philippines Inc.",
+    shortName: "CGI Philippines",
+    role: "AI/ML Intern",
+    period: "Dec 2025 – Jul 2026",
+    location: "Taguig, Metro Manila",
+    summary:
+      "Built an internal Azure OpenAI (GPT-4o mini) RAG support chatbot, Playwright ticket status automation, and structured retrieval knowledge-base articles.",
+    stack: [
+      "Azure OpenAI",
+      "GPT-4o mini",
+      "RAG",
+      "Playwright",
+      "Python",
+      "Knowledge Base",
+    ],
+    highlights: [
+      {
+        code: "A1",
+        title: "Azure OpenAI RAG Bot",
+        detail:
+          "Built an internal IT support chatbot using Azure OpenAI (GPT-4o mini) and RAG to streamline ticketing and technical support workflows.",
+      },
+      {
+        code: "A2",
+        title: "Playwright Ticket Automation",
+        detail:
+          "Automated ticket data retrieval and status tracking by developing Playwright web-scraping scripts, replacing manual lookups.",
+      },
+      {
+        code: "A3",
+        title: "Retrieval KB Documentation",
+        detail:
+          "Authored technical documentation and structured knowledge-base articles supporting internal teams and the chatbot's retrieval layer.",
+      },
+    ],
+    relatedHref: "/sandboxes/rag",
+    relatedLabel: "Related RAG sandbox",
+  },
+  {
+    id: "msc-nu-laguna",
+    kind: "organization",
+    catalogNo: "EX-04",
+    organization: "Microsoft Student Community – NU Laguna",
+    shortName: "MSC – NU Laguna",
+    role: "AI/ML Lead",
+    period: "Jun 2025 – Jul 2026",
+    location: "Calamba, Laguna",
+    summary:
+      "Led AI/ML workshops, bootcamps, beginner learning roadmaps, and applied project mentorship for student developers at NU Laguna.",
+    stack: [
+      "AI/ML Workshops",
+      "Curriculum Design",
+      "Technical Mentorship",
+      "Microsoft Azure",
+      "Python",
+    ],
+    highlights: [
+      {
+        code: "A1",
+        title: "Workshops & Bootcamps",
+        detail:
+          "Led the planning and delivery of AI/ML workshops, bootcamps, and hands-on technical training sessions for student developers.",
+      },
+      {
+        code: "A2",
+        title: "Roadmaps & Partnerships",
+        detail:
+          "Designed beginner-friendly learning roadmaps and partnered with speakers, mentors, and partner organizations on technical events.",
+      },
+      {
+        code: "A3",
+        title: "Applied Project Mentorship",
+        detail:
+          "Mentored members through applied AI/ML projects and continuous technical upskilling initiatives.",
+      },
+    ],
+  },
+  {
+    id: "nu-laguna",
+    kind: "education",
+    catalogNo: "EX-05",
+    organization: "National University Laguna",
+    shortName: "NU Laguna",
+    role: "B.S. Computer Science",
+    period: "Jul 2023 – Jul 2026",
+    location: "Calamba, Laguna",
+    summary:
+      "B.S. Computer Science graduate; authored a real-time exercise form assessment thesis pairing MediaPipe 33-landmark pose estimation with CNN-LSTM and MobileNetV2.",
+    stack: [
+      "Computer Science",
+      "CNN-LSTM",
+      "MobileNetV2",
+      "MediaPipe",
+      "Deep Learning",
+      "Python",
+    ],
+    highlights: [
+      {
+        code: "A1",
+        title: "CNN-LSTM + MobileNetV2 Thesis",
+        detail:
+          "Developed Real-Time Exercise Form Assessment Using CNN-LSTM and MobileNetV2 for deadlifts and power cleans using MediaPipe 33-landmark pose estimation.",
+      },
+      {
+        code: "A2",
+        title: "Real-Time Form Scoring",
+        detail:
+          "Delivered near real-time continuous form scoring (0–100%) with multimodal corrective feedback.",
+      },
+      {
+        code: "A3",
+        title: "ML & Cloud Foundations",
+        detail:
+          "Completed specialized coursework in Deep Learning, Reinforcement Learning, NLP with Python, Spark Streaming, and Cloud ML (AWS/GCP/Azure).",
+      },
+    ],
+  },
+] as const;
+
 export function getProjectById(id: string): PortfolioProject | undefined {
   return PROJECTS.find((project) => project.id === id);
+}
+
+export function getExperienceById(id: string): ExperienceEntry | undefined {
+  return EXPERIENCE.find((entry) => entry.id === id);
 }
 
 export function getTotalAutomatedTests(): number {

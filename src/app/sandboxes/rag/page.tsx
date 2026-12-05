@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft, Github } from "lucide-react";
 import { RagSandbox } from "@/components/RagSandbox";
+import { SandboxNowPlayingStrip } from "@/components/room/SandboxNowPlayingStrip";
 import { PROFILE } from "@/data/portfolio";
 import { PRESET_EVAL_QUERIES, runRagPipeline } from "@/lib/rag-engine";
 
@@ -18,89 +19,115 @@ export default function RagSandboxPage() {
   const initialResult = runRagPipeline(initialQuery, "hybrid_rerank", 4);
 
   return (
-    <div className="min-h-screen bg-[#090a0d] text-[#f3f1ea]">
-      <header className="fixed top-0 left-0 right-0 z-30 border-b border-white/10 bg-[#090a0d]/95">
-        <div className="wrap flex h-[72px] items-center justify-between gap-4">
-          <div className="flex items-center gap-4">
+    <div className="min-h-screen bg-[var(--bg)] text-[var(--ink)]">
+      <header className="fixed top-0 right-0 left-0 z-30 border-b border-[var(--c-border)] bg-[var(--surface)]/92 backdrop-blur-md">
+        <div className="wrap flex h-[68px] items-center justify-between gap-4">
+          <div className="flex items-center gap-3.5">
             <Link
-              href="/"
-              className="btn-press flex items-center gap-2.5 text-sm font-medium text-[#f3f1ea]"
+              href="/?record=helpdesk-agent"
+              className="btn-press flex items-center gap-2.5 text-sm font-medium text-[var(--ink)]"
             >
-              <span className="mark-ring" aria-hidden="true" />
+              <img
+                src="/brand/logo.png"
+                alt="Exeryze profile mark"
+                width={28}
+                height={28}
+                className="h-7 w-7 rounded-full border border-[var(--c-border)] bg-white object-cover"
+              />
               <span className="font-display text-xl font-medium tracking-tight">
                 {PROFILE.handle}
               </span>
             </Link>
-            <span className="hidden sm:inline-block text-white/20" aria-hidden="true">
+            <span className="hidden text-[var(--muted)] sm:inline-block" aria-hidden="true">
               /
             </span>
-            <span className="hidden sm:inline-block font-mono-code text-xs text-[#c9a66b]">
+            <span className="hidden font-mono-code text-xs text-[var(--fr-gold)] sm:inline-block">
               sandboxes / rag-mcp
             </span>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5 sm:gap-3">
             <Link
-              href="/"
-              className="btn-press inline-flex h-10 items-center gap-1.5 rounded-lg border border-white/15 bg-[#14161c] px-4 text-[14px] font-medium text-[#f3f1ea] hover:border-[#c9a66b]/60"
+              href="/?record=helpdesk-agent"
+              className="btn-press inline-flex h-9 items-center gap-1.5 rounded-lg border border-[var(--c-border)] bg-[var(--bg)] px-3.5 text-[13.5px] font-medium text-[var(--ink)] hover:border-[var(--fr-gold)]"
             >
-              <ArrowLeft className="h-4 w-4 text-[#c9a66b]" aria-hidden="true" />
-              <span>Portfolio</span>
+              <ArrowLeft className="h-3.5 w-3.5 text-[var(--fr-gold)]" aria-hidden="true" />
+              <span>Listening room</span>
             </Link>
             <a
               href="https://github.com/Exryz/helpdesk-agent"
               target="_blank"
               rel="noreferrer"
-              className="btn-press inline-flex h-10 items-center gap-1.5 rounded-lg bg-[#f3f1ea] px-4 text-[14px] font-medium text-[#090a0d] hover:bg-white"
+              className="btn-press inline-flex h-9 items-center gap-1.5 rounded-lg bg-[var(--ink)] px-3.5 text-[13.5px] font-medium text-[var(--bg)] hover:opacity-90"
             >
-              <Github className="h-4 w-4" aria-hidden="true" />
+              <Github className="h-3.5 w-3.5" aria-hidden="true" />
               <span className="hidden sm:inline">helpdesk-agent</span>
             </a>
           </div>
         </div>
       </header>
 
-      <main id="main-content" className="pt-28 pb-20">
-        <div className="wrap space-y-10">
+      <main id="main-content" className="pt-24 pb-20">
+        <div className="wrap space-y-8">
+          <SandboxNowPlayingStrip
+            slug="helpdesk-agent"
+            name="helpdesk-agent"
+            catalogNo="EX-01"
+          />
+
           <div className="max-w-3xl" data-enter>
-            <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-white/15 bg-[#14161c] px-3.5 py-1 text-xs font-medium text-[#f3f1ea]">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#c9a66b]" aria-hidden="true" />
+            <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-[var(--c-border)] bg-[var(--surface)] px-3.5 py-1 text-xs font-medium text-[var(--ink)]">
+              <span
+                className="h-1.5 w-1.5 rounded-full bg-[var(--fr-gold)]"
+                aria-hidden="true"
+              />
               <span>Live Route Handler · POST /api/sandboxes/rag</span>
             </div>
 
-            <h1 className="font-display text-4xl font-normal leading-[1.08] text-[#f3f1ea] sm:text-5xl">
+            <h1 className="font-display text-4xl font-normal leading-[1.08] text-[var(--ink)] sm:text-5xl">
               Hybrid RAG, RRF fusion, and stdio MCP routing.
             </h1>
 
-            <p className="mt-4 text-base leading-relaxed text-[#9498a1]">
+            <p className="mt-4 text-base leading-relaxed text-[var(--muted)]">
               Compare pure lexical Okapi BM25 against 10D concept cosine similarity and
               cross-encoder reranking across 10 curated IT operations runbooks, then inspect the
               synthesized response, reference CPU latency profile, and typed MCP tool dispatch payload.
             </p>
           </div>
 
-          <RagSandbox initialResult={initialResult} presets={PRESET_EVAL_QUERIES} />
+          <div className="sandbox-surface">
+            <RagSandbox initialResult={initialResult} presets={PRESET_EVAL_QUERIES} />
+          </div>
         </div>
       </main>
 
-      <footer className="border-t border-white/10 bg-[#060709] py-12">
-        <div className="wrap flex flex-wrap items-center justify-between gap-4 text-[13px] text-[#9498a1]">
+      <footer className="border-t border-[var(--c-border)] bg-[var(--surface)] py-12">
+        <div className="wrap flex flex-wrap items-center justify-between gap-4 text-[13px] text-[var(--muted)]">
           <span>{PROFILE.handle} · RAG &amp; MCP Evaluation Sandbox</span>
           <div className="flex flex-wrap items-center gap-5">
-            <Link href="/" className="hover:text-[#f3f1ea] transition-colors">
-              Portfolio
+            <Link
+              href="/?record=helpdesk-agent"
+              className="transition-colors hover:text-[var(--ink)]"
+            >
+              Listening Wall
             </Link>
-            <Link href="/sandboxes/docextract" className="hover:text-[#f3f1ea] transition-colors">
+            <Link
+              href="/sandboxes/docextract"
+              className="transition-colors hover:text-[var(--ink)]"
+            >
               DocExtract Sandbox
             </Link>
-            <Link href="/projects/helpdesk-agent" className="hover:text-[#f3f1ea] transition-colors">
-              Architecture
+            <Link
+              href="/projects/helpdesk-agent"
+              className="transition-colors hover:text-[var(--ink)]"
+            >
+              Liner Notes
             </Link>
             <a
               href="https://github.com/Exryz/helpdesk-agent"
               target="_blank"
               rel="noreferrer"
-              className="hover:text-[#f3f1ea] transition-colors"
+              className="transition-colors hover:text-[var(--ink)]"
             >
               helpdesk-agent
             </a>

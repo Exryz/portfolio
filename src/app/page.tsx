@@ -1,290 +1,416 @@
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, Github } from "lucide-react";
-import { BentoFragments, HeroAppFrame } from "@/components/InteractiveWorkbench";
-import { PROFILE, PROJECTS, getTotalAutomatedTests } from "@/data/portfolio";
+import { ArrowRight, ArrowUpRight, Disc3, Github } from "lucide-react";
+import { ListeningRoom } from "@/components/room/ListeningRoom";
+import { ProjectSleeve } from "@/components/room/ProjectSleeve";
+import { CASE_STUDIES } from "@/data/case-studies";
+import {
+  EXPERIENCE,
+  PROFILE,
+  PROJECTS,
+  getTotalAutomatedTests,
+} from "@/data/portfolio";
+import { buildWallRecords, type WallRecord } from "@/data/records";
+
+function ExperienceTrimBar({ slug }: { slug: string }) {
+  if (slug === "nu-laguna") {
+    return (
+      <div aria-hidden="true" className="-mx-8 -mt-8 mb-6 flex flex-col max-sm:-mx-5 max-sm:-mt-5">
+        <div className="h-2 w-full bg-[#243282]" />
+        <div className="h-1 w-full bg-[#ffd100]" />
+      </div>
+    );
+  }
+  if (slug === "cgi-philippines") {
+    return (
+      <div aria-hidden="true" className="-mx-8 -mt-8 mb-6 flex flex-col max-sm:-mx-5 max-sm:-mt-5">
+        <div className="h-2 w-full bg-[#e11937]" />
+        <div className="h-0.5 w-full bg-white/80" />
+      </div>
+    );
+  }
+  if (slug === "msc-nu-laguna") {
+    return (
+      <div aria-hidden="true" className="-mx-8 -mt-8 mb-6 grid h-2 grid-cols-4 max-sm:-mx-5 max-sm:-mt-5">
+        <div className="bg-[#f25022]" />
+        <div className="bg-[#7fba00]" />
+        <div className="bg-[#00a4ef]" />
+        <div className="bg-[#ffb900]" />
+      </div>
+    );
+  }
+  return null;
+}
 
 export default function HomePage() {
   const totalTests = getTotalAutomatedTests();
+  const allRecords = buildWallRecords(PROJECTS, CASE_STUDIES, EXPERIENCE);
+  const projectRecords = allRecords.filter(
+    (rec): rec is WallRecord & {
+      project: NonNullable<WallRecord["project"]>;
+      caseStudy: NonNullable<WallRecord["caseStudy"]>;
+    } => rec.kind === "project" && Boolean(rec.project && rec.caseStudy),
+  );
+  const experienceRecords = allRecords.filter(
+    (rec): rec is WallRecord & {
+      experience: NonNullable<WallRecord["experience"]>;
+    } => rec.kind !== "project" && Boolean(rec.experience),
+  );
 
   return (
-    <div id="top" className="min-h-screen bg-[#090a0d] text-[#f3f1ea]">
-      <header className="fixed top-0 left-0 right-0 z-30 border-b border-white/10 bg-[#090a0d]/95">
-        <div className="wrap flex h-[72px] items-center justify-between gap-4">
-          <a
-            href="#top"
-            className="btn-press flex items-center gap-2.5 text-sm font-medium text-[#f3f1ea]"
-          >
-            <span className="mark-ring" aria-hidden="true" />
-            <span className="font-display text-xl font-medium tracking-tight">{PROFILE.handle}</span>
-          </a>
-
-          <nav
-            aria-label="Primary navigation"
-            className="hidden items-center gap-7 text-[15px] font-medium text-[#9498a1] md:flex"
-          >
-            <a href="#hero-workbench" className="transition-colors hover:text-[#f3f1ea]">
-              Workbench
-            </a>
-            <a href="#projects" className="transition-colors hover:text-[#f3f1ea]">
-              Systems
-            </a>
-            <a href="#benchmarks" className="transition-colors hover:text-[#f3f1ea]">
-              Benchmarks
-            </a>
-            <Link href="/sandboxes/rag" className="transition-colors text-[#7ab8d6] hover:text-[#f3f1ea]">
-              RAG Sandbox
-            </Link>
-            <Link href="/sandboxes/docextract" className="transition-colors text-[#c9a66b] hover:text-[#f3f1ea]">
-              DocExtract Sandbox
-            </Link>
-          </nav>
-
-          <div className="flex items-center gap-3">
-            <a
-              href={PROFILE.githubUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-2 text-[14px] font-medium text-[#9498a1] transition-colors hover:text-[#f3f1ea]"
-            >
-              <Github className="h-4 w-4" aria-hidden="true" />
-              <span>GitHub</span>
-            </a>
-            <a
-              href="#projects"
-              className="btn-press inline-flex h-11 items-center rounded-lg bg-[#f3f1ea] px-5 text-[15px] font-medium text-[#090a0d] hover:bg-[#ffffff]"
-            >
-              Inspect systems
-            </a>
-          </div>
-        </div>
-      </header>
-
+    <div className="min-h-screen bg-[var(--bg)] text-[var(--ink)]">
       <main id="main-content">
-        {/* Screen 1: Centred Hero + Lit Painterly App Frame */}
-        <section className="screen-section pt-[88px] pb-8" aria-labelledby="hero-heading">
-          <div className="wrap">
-            <div className="mx-auto max-w-3xl text-center" data-enter>
-              <div className="mb-3.5 inline-flex items-center gap-2 rounded-full border border-white/15 bg-[#14161c] px-3.5 py-1 text-[12px] sm:text-[13px] font-medium text-[#f3f1ea]">
-                <span className="hidden sm:inline-block h-1.5 w-1.5 rounded-full bg-[#c9a66b]" aria-hidden="true" />
-                <span className="tabular-nums">
-                  {totalTests} automated tests across RAG, MCP &amp; Document AI
-                </span>
-              </div>
+        {/* Interactive Frieren-themed Vinyl Listening Room */}
+        <ListeningRoom
+          projects={PROJECTS}
+          caseStudies={CASE_STUDIES}
+          experiences={EXPERIENCE}
+        />
 
-              <h1
-                id="hero-heading"
-                className="font-display text-4xl font-normal leading-[1.06] text-[#f3f1ea] sm:text-5xl lg:text-[3.125rem]"
-              >
-                {PROFILE.headline}
-              </h1>
-
-              <p className="mx-auto mt-3.5 max-w-2xl text-base leading-relaxed text-[#9498a1]">
-                {PROFILE.subheadline}
-              </p>
-
-              <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
-                <a
-                  href="#projects"
-                  className="btn-press inline-flex h-10 items-center rounded-lg bg-[#f3f1ea] px-5 text-[14px] font-medium text-[#090a0d] hover:bg-[#ffffff]"
-                >
-                  Inspect systems
-                </a>
-                <a
-                  href={PROFILE.githubUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="btn-press inline-flex h-10 items-center gap-2 rounded-lg border border-white/15 bg-[#14161c] px-5 text-[14px] font-medium text-[#f3f1ea] hover:border-[#c9a66b]/60"
-                >
-                  <span>View on GitHub</span>
-                  <ArrowUpRight className="h-4 w-4 text-[#c9a66b]" aria-hidden="true" />
-                </a>
-              </div>
-            </div>
-
-            <div id="hero-workbench" className="mt-6">
-              <HeroAppFrame />
-            </div>
-          </div>
-        </section>
-
-        {/* Screen 2: Asymmetric Bento with Lit Frieren Panels & Live UI Fragments */}
-        <section id="projects" className="screen-section--compact pt-24 pb-12" aria-labelledby="projects-heading">
-          <div className="wrap">
-            <div className="max-w-3xl mb-8">
-              <h2
-                id="projects-heading"
-                className="font-display text-3xl font-normal leading-[1.12] text-[#f3f1ea] sm:text-[2.75rem]"
-              >
-                Production AI systems.{" "}
-                <span className="text-[#9498a1]">
-                  Built with deterministic verification, strict typing, and offline evaluation suites.
-                </span>
-              </h2>
-            </div>
-
-            <BentoFragments />
-          </div>
-        </section>
-
-        {/* Screen 3: Verified Benchmark & Architecture Specification Ledger */}
+        {/* Server-rendered Systems & Experience Shelf / Catalogue */}
         <section
-          id="benchmarks"
-          className="screen-section--compact pt-24 pb-16 border-t border-white/[0.06]"
-          aria-labelledby="benchmarks-heading"
+          id="catalogue"
+          aria-labelledby="catalogue-heading"
+          className="border-t border-[var(--c-border)] bg-[var(--bg)] py-20 sm:py-24"
         >
-          <div className="wrap">
-            <div className="max-w-3xl mb-8">
-              <h2
-                id="benchmarks-heading"
-                className="font-display text-3xl font-normal leading-[1.12] text-[#f3f1ea] sm:text-[2.75rem]"
-              >
-                Verified benchmarks and repositories.{" "}
-                <span className="text-[#9498a1]">
-                  Every metric reproduced by offline evaluation scripts in CI.
-                </span>
-              </h2>
+          <div className="wrap space-y-16">
+            <div className="space-y-10">
+              <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+                <div className="max-w-2xl">
+                  <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-[var(--c-border)] bg-[var(--surface)] px-3.5 py-1 text-xs font-medium text-[var(--ink)]">
+                    <span
+                      className="h-1.5 w-1.5 rounded-full bg-[var(--fr-gold)]"
+                      aria-hidden="true"
+                    />
+                    <span className="tabular-nums">
+                      {totalTests} automated tests across RAG, MCP &amp; Document AI
+                    </span>
+                  </div>
+
+                  <h2
+                    id="catalogue-heading"
+                    className="font-display text-3xl font-normal leading-[1.1] text-[var(--ink)] sm:text-[2.6rem]"
+                  >
+                    Catalogue &amp; verified benchmarks.{" "}
+                    <span className="text-[var(--muted)]">
+                      {PROFILE.headline}
+                    </span>
+                  </h2>
+                </div>
+
+                <a
+                  href="#top"
+                  className="btn-press inline-flex h-10 shrink-0 items-center gap-1.5 rounded-lg border border-[var(--c-border)] bg-[var(--surface)] px-4 text-sm font-medium text-[var(--ink)] hover:border-[var(--fr-accent)]"
+                >
+                  <Disc3 className="h-4 w-4 text-[var(--fr-accent)]" aria-hidden="true" />
+                  <span>Back to listening wall</span>
+                </a>
+              </div>
+
+              <div className="grid gap-8 lg:grid-cols-2">
+                {projectRecords.map((record) => {
+                  const { project, caseStudy, catalogNo, periodLabel, tracks } = record;
+                  return (
+                    <article
+                      key={project.id}
+                      id={`record-${project.id}`}
+                      className="card card--linked justify-between"
+                    >
+                      <div>
+                        <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
+                          <Link
+                            href={`/?record=${project.id}`}
+                            className="group relative h-28 w-28 shrink-0 overflow-hidden rounded-[4px] shadow-md ring-1 ring-[var(--c-border)]"
+                            title={`Mount ${project.name} on the listening wall`}
+                          >
+                            <ProjectSleeve
+                              slug={project.id}
+                              name={project.name}
+                              catalogNo={catalogNo}
+                              size="md"
+                              className="h-full w-full"
+                            />
+                          </Link>
+
+                          <div className="min-w-0 flex-1">
+                            <div className="flex flex-wrap items-baseline justify-between gap-2">
+                              <span className="font-mono-code text-xs font-medium text-[var(--fr-gold)]">
+                                {catalogNo} · LP · {periodLabel}
+                              </span>
+                              <span className="font-mono-code text-xs text-[var(--muted)]">
+                                {project.evalCountLabel}
+                              </span>
+                            </div>
+
+                            <h3 className="mt-1 font-mono-code text-xl font-semibold text-[var(--ink)]">
+                              {project.name}
+                            </h3>
+
+                            <p className="mt-2 text-[14.5px] leading-relaxed text-[var(--c-text)]">
+                              {project.tagline}
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="mt-5 flex flex-wrap gap-1.5">
+                          {tracks.map((track) => (
+                            <Link
+                              key={track.code}
+                              href={track.href}
+                              className="btn-press inline-flex items-center gap-1.5 rounded-md border border-[var(--c-border)] bg-[var(--fr-bg)] px-2.5 py-1 font-mono-code text-[11.5px] text-[var(--ink)] hover:border-[var(--fr-accent)]"
+                            >
+                              <span className="text-[var(--fr-accent)]">{track.code}</span>
+                              <span>{track.title}</span>
+                            </Link>
+                          ))}
+                        </div>
+
+                        <ul className="rows mt-5">
+                          {project.metrics.map((metric) => (
+                            <li key={metric.label}>
+                              <span className="text-[14px] text-[var(--muted)]">
+                                {metric.label}
+                              </span>
+                              <span className="font-mono-code text-[14px] font-medium text-[var(--fr-accent)]">
+                                {metric.value}
+                              </span>
+                            </li>
+                          ))}
+                        </ul>
+
+                        {project.architectureNodes ? (
+                          <div className="mt-5">
+                            <div className="mb-2 font-mono-code text-[12px] text-[var(--muted)]">
+                              Pipeline Stages
+                            </div>
+                            <div className="flex flex-wrap gap-1.5">
+                              {project.architectureNodes.map((node) => (
+                                <span
+                                  key={node}
+                                  className="rounded-md border border-[var(--c-border)] bg-[var(--fr-bg)] px-2.5 py-1 font-mono-code text-[12px] text-[var(--ink)]"
+                                >
+                                  {node}
+                                </span>
+                              ))}
+                            </div>
+                          </div>
+                        ) : null}
+
+                        {project.validationRules ? (
+                          <div className="mt-5">
+                            <div className="mb-2 font-mono-code text-[12px] text-[var(--muted)]">
+                              Deterministic Validation Rules
+                            </div>
+                            <div className="flex flex-wrap gap-1.5">
+                              {project.validationRules.map((rule) => (
+                                <span
+                                  key={rule}
+                                  className="rounded-md border border-[var(--c-border)] bg-[var(--fr-bg)] px-2.5 py-1 font-mono-code text-[12px] text-[var(--fr-accent)]"
+                                >
+                                  {rule}
+                                </span>
+                              ))}
+                            </div>
+                          </div>
+                        ) : null}
+                      </div>
+
+                      <div className="mt-6 border-t border-[var(--c-border)] pt-4">
+                        <div className="font-mono-code text-[12.5px] leading-relaxed text-[var(--muted)]">
+                          {project.stack.join(" · ")}
+                        </div>
+
+                        <div className="mt-4 flex flex-wrap items-center gap-4">
+                          <Link
+                            href={`/projects/${project.id}`}
+                            className="btn-press inline-flex items-center gap-1.5 text-[14px] font-semibold text-[var(--ink)] hover:text-[var(--fr-accent)]"
+                          >
+                            <span>Read the liner notes</span>
+                            <ArrowRight className="h-4 w-4 text-[var(--fr-gold)]" aria-hidden="true" />
+                          </Link>
+                          <Link
+                            href={caseStudy.sandboxHref}
+                            className="btn-press inline-flex items-center gap-1.5 text-[14px] font-semibold text-[var(--fr-accent)] hover:text-[var(--ink)]"
+                          >
+                            <span>Drop the needle</span>
+                            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                          </Link>
+                          <a
+                            href={project.repoUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="btn-press inline-flex items-center gap-1.5 text-[14px] font-medium text-[var(--muted)] hover:text-[var(--ink)]"
+                          >
+                            <span>Source</span>
+                            <ArrowUpRight className="h-4 w-4 text-[var(--fr-gold)]" aria-hidden="true" />
+                          </a>
+                        </div>
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
             </div>
 
-            <div className="grid gap-6 lg:grid-cols-2">
-              {PROJECTS.map((project, idx) => (
-                <article
-                  key={project.id}
-                  className="card card--linked justify-between"
+            {/* Experience, Leadership & Education Liner-Note Cards */}
+            <div
+              id="experience-ledger"
+              aria-labelledby="experience-heading"
+              className="space-y-8 border-t border-[var(--c-border)] pt-14"
+            >
+              <div className="max-w-2xl">
+                <p className="font-mono-code text-xs font-medium tracking-[0.12em] text-[var(--fr-gold)] uppercase">
+                  Pressings EX-03 – EX-05
+                </p>
+                <h3
+                  id="experience-heading"
+                  className="mt-1.5 font-display text-2xl font-normal leading-tight text-[var(--ink)] sm:text-3xl"
                 >
-                  <div>
-                    <div className="flex flex-wrap items-baseline justify-between gap-2">
-                      <h3 className="font-mono-code whitespace-nowrap text-lg font-semibold text-[#f3f1ea]">
-                        {project.name}
-                      </h3>
-                      <span className="font-mono-code whitespace-nowrap text-[13px] text-[#c9a66b]">
-                        0{idx + 1} · {project.evalCountLabel}
-                      </span>
-                    </div>
+                  Experience, Leadership &amp; Education
+                </h3>
+                <p className="mt-2 text-[15px] leading-relaxed text-[var(--muted)]">
+                  Applied AI engineering internship, student community leadership, and computer science thesis work.
+                </p>
+              </div>
 
-                    <p className="mt-2.5 text-[15px] leading-relaxed text-[#f3f1ea]/85">
-                      {project.tagline}
-                    </p>
+              <div className="grid gap-6 lg:grid-cols-3">
+                {experienceRecords.map((record) => {
+                  const { experience, catalogNo, theme } = record;
+                  return (
+                    <article
+                      key={experience.id}
+                      id={`record-${experience.id}`}
+                      className="card card--linked justify-between"
+                    >
+                      <div>
+                        <ExperienceTrimBar slug={experience.id} />
 
-                    <ul className="rows mt-5">
-                      {project.metrics.map((metric) => (
-                        <li key={metric.label}>
-                          <span className="text-[14px] text-[#9498a1]">{metric.label}</span>
-                          <span className="font-mono-code text-[14px] font-medium text-[#7ab8d6]">
-                            {metric.value}
-                          </span>
-                        </li>
-                      ))}
-                    </ul>
+                        <div className="flex items-start gap-4">
+                          <Link
+                            href={`/?record=${experience.id}`}
+                            className="h-24 w-24 shrink-0 overflow-hidden rounded-[4px] shadow-md ring-1 ring-[var(--c-border)]"
+                            title={`Mount ${experience.shortName} on the listening wall`}
+                          >
+                            <ProjectSleeve
+                              slug={experience.id}
+                              name={experience.shortName}
+                              catalogNo={catalogNo}
+                              size="sm"
+                              className="h-full w-full"
+                            />
+                          </Link>
 
-                    {project.architectureNodes ? (
-                      <div className="mt-5">
-                        <div className="font-mono-code text-[12px] text-[#9498a1] mb-2">
-                          Pipeline Stages
+                          <div className="min-w-0 flex-1">
+                            <div className="font-mono-code text-[11px] font-medium text-[var(--muted)]">
+                              {catalogNo} · {experience.period}
+                            </div>
+                            <h4 className="mt-1 text-base leading-snug font-bold text-[var(--ink)]">
+                              {experience.organization}
+                            </h4>
+                            <p className="mt-0.5 font-mono-code text-xs text-[var(--c-text)]">
+                              {experience.role} · {experience.location}
+                            </p>
+                          </div>
                         </div>
+
+                        <ul className="mt-5 space-y-3 border-t border-[var(--c-border)] pt-4">
+                          {experience.highlights.map((item) => (
+                            <li key={item.code} className="text-[13.5px] leading-relaxed">
+                              <div className="flex items-baseline gap-2">
+                                <span
+                                  className="font-mono-code text-[11px] font-semibold"
+                                  style={{ color: theme.accentPrimary }}
+                                >
+                                  {item.code}
+                                </span>
+                                <span className="font-semibold text-[var(--ink)]">
+                                  {item.title}
+                                </span>
+                              </div>
+                              <p className="mt-0.5 text-[13px] text-[var(--muted)]">
+                                {item.detail}
+                              </p>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+
+                      <div className="mt-6 border-t border-[var(--c-border)] pt-4">
                         <div className="flex flex-wrap gap-1.5">
-                          {project.architectureNodes.map((node) => (
+                          {experience.stack.map((tag) => (
                             <span
-                              key={node}
-                              className="rounded-md border border-white/10 bg-[#090a0d] px-2.5 py-1 font-mono-code text-[12px] text-[#f3f1ea]/85"
+                              key={tag}
+                              className="rounded-md border border-[var(--c-border)] bg-[var(--fr-bg)] px-2 py-0.5 font-mono-code text-[11px] text-[var(--ink)]"
                             >
-                              {node}
+                              {tag}
                             </span>
                           ))}
                         </div>
-                      </div>
-                    ) : null}
 
-                    {project.validationRules ? (
-                      <div className="mt-5">
-                        <div className="font-mono-code text-[12px] text-[#9498a1] mb-2">
-                          Deterministic Validation Rules
-                        </div>
-                        <div className="flex flex-wrap gap-1.5">
-                          {project.validationRules.map((rule) => (
-                            <span
-                              key={rule}
-                              className="rounded-md border border-white/10 bg-[#090a0d] px-2.5 py-1 font-mono-code text-[12px] text-[#7ab8d6]"
+                        <div className="mt-4 flex flex-wrap items-center gap-4">
+                          <Link
+                            href={`/?record=${experience.id}`}
+                            className="btn-press inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-[var(--ink)] hover:text-[var(--fr-accent)]"
+                          >
+                            <Disc3
+                              className="h-3.5 w-3.5"
+                              style={{ color: theme.accentPrimary }}
+                              aria-hidden="true"
+                            />
+                            <span>Mount on listening wall</span>
+                          </Link>
+
+                          {experience.relatedHref && experience.relatedLabel ? (
+                            <Link
+                              href={experience.relatedHref}
+                              className="btn-press inline-flex items-center gap-1 text-[13.5px] font-medium text-[var(--fr-accent)] hover:text-[var(--ink)]"
                             >
-                              {rule}
-                            </span>
-                          ))}
+                              <span>{experience.relatedLabel}</span>
+                              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                            </Link>
+                          ) : null}
                         </div>
                       </div>
-                    ) : null}
-                  </div>
-
-                  <div className="mt-6 pt-4 border-t border-white/[0.08]">
-                    <div className="text-[13px] font-mono-code leading-relaxed text-[#9498a1]">
-                      {project.stack.join(" · ")}
-                    </div>
-
-                    <div className="mt-4 flex flex-wrap items-center gap-5">
-                      <Link
-                        href={`/projects/${project.id}`}
-                        className="btn-press inline-flex items-center gap-1.5 text-[15px] font-medium text-[#f3f1ea] hover:text-[#7ab8d6]"
-                      >
-                        <span>Architecture deep dive</span>
-                        <ArrowRight className="h-4 w-4 text-[#c9a66b]" aria-hidden="true" />
-                      </Link>
-                      <a
-                        href={project.repoUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="btn-press inline-flex items-center gap-1.5 text-[15px] font-medium text-[#9498a1] hover:text-[#f3f1ea]"
-                      >
-                        <span>Inspect repository</span>
-                        <ArrowUpRight className="h-4 w-4 text-[#c9a66b]" aria-hidden="true" />
-                      </a>
-                      {project.id === "helpdesk-agent" ? (
-                        <Link
-                          href="/sandboxes/rag"
-                          className="btn-press inline-flex items-center gap-1.5 text-[15px] font-medium text-[#7ab8d6] hover:text-[#f3f1ea]"
-                        >
-                          <span>Launch live RAG sandbox</span>
-                          <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                        </Link>
-                      ) : project.id === "docextract" ? (
-                        <Link
-                          href="/sandboxes/docextract"
-                          className="btn-press inline-flex items-center gap-1.5 text-[15px] font-medium text-[#c9a66b] hover:text-[#f3f1ea]"
-                        >
-                          <span>Launch live validator sandbox</span>
-                          <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                        </Link>
-                      ) : null}
-                    </div>
-                  </div>
-                </article>
-              ))}
+                    </article>
+                  );
+                })}
+              </div>
             </div>
           </div>
         </section>
       </main>
 
-      <footer className="border-t border-white/10 bg-[#060709] py-16">
+      <footer className="border-t border-[var(--c-border)] bg-[var(--surface)] py-14">
         <div className="wrap">
-          <div className="grid gap-10 md:grid-cols-12 items-start pb-12 border-b border-white/[0.08]">
+          <div className="grid items-start gap-10 border-b border-[var(--c-border)] pb-10 md:grid-cols-12">
             <div className="md:col-span-6">
               <div className="flex items-center gap-3">
-                <span className="mark-ring" aria-hidden="true" />
-                <span className="font-display text-4xl font-normal text-[#f3f1ea]">
+                <img
+                  src="/brand/logo.png"
+                  alt="Exeryze profile mark"
+                  width={36}
+                  height={36}
+                  className="h-9 w-9 rounded-full border border-[var(--c-border)] bg-white object-cover"
+                />
+                <span className="font-display text-3xl font-normal text-[var(--ink)]">
                   {PROFILE.handle}
                 </span>
               </div>
-              <p className="mt-4 max-w-md text-base text-[#9498a1]">
-                Applied AI engineering portfolio — grounded RAG agents and verified Document AI extraction pipelines.
+              <p className="mt-3 max-w-md text-[15px] leading-relaxed text-[var(--muted)]">
+                {PROFILE.subheadline}
               </p>
             </div>
 
-            <div className="md:col-span-3 space-y-2.5 text-[15px]">
-              <h3 className="font-mono-code text-[13px] text-[#c9a66b]">Repositories</h3>
-              <ul className="space-y-2 text-[#9498a1]">
+            <div className="space-y-2 text-[14px] md:col-span-3">
+              <h3 className="font-mono-code text-[12.5px] font-medium text-[var(--fr-gold)]">
+                Repositories &amp; Sandboxes
+              </h3>
+              <ul className="space-y-2 text-[var(--muted)]">
                 <li>
                   <a
                     href="https://github.com/Exryz/helpdesk-agent"
                     target="_blank"
                     rel="noreferrer"
-                    className="hover:text-[#f3f1ea] transition-colors"
+                    className="transition-colors hover:text-[var(--ink)]"
                   >
                     helpdesk-agent
                   </a>
@@ -294,67 +420,91 @@ export default function HomePage() {
                     href="https://github.com/Exryz/docextract"
                     target="_blank"
                     rel="noreferrer"
-                    className="hover:text-[#f3f1ea] transition-colors"
+                    className="transition-colors hover:text-[var(--ink)]"
                   >
                     docextract
                   </a>
+                </li>
+                <li>
+                  <Link
+                    href="/sandboxes/rag"
+                    className="transition-colors hover:text-[var(--ink)]"
+                  >
+                    RAG + MCP Sandbox
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href="/sandboxes/docextract"
+                    className="transition-colors hover:text-[var(--ink)]"
+                  >
+                    DocExtract Sandbox
+                  </Link>
                 </li>
                 <li>
                   <a
                     href={PROFILE.githubUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="hover:text-[#f3f1ea] transition-colors"
+                    className="inline-flex items-center gap-1.5 transition-colors hover:text-[var(--ink)]"
                   >
-                    GitHub Profile
+                    <Github className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>GitHub Profile</span>
                   </a>
                 </li>
               </ul>
             </div>
 
-            <div className="md:col-span-3 space-y-2.5 text-[15px]">
-              <h3 className="font-mono-code text-[13px] text-[#c9a66b]">Sections</h3>
-              <ul className="space-y-2 text-[#9498a1]">
+            <div className="space-y-2 text-[14px] md:col-span-3">
+              <h3 className="font-mono-code text-[12.5px] font-medium text-[var(--fr-gold)]">
+                Listening Room
+              </h3>
+              <ul className="space-y-2 text-[var(--muted)]">
                 <li>
-                  <a href="#hero-workbench" className="hover:text-[#f3f1ea] transition-colors">
-                    Interactive Workbench
-                  </a>
-                </li>
-                <li>
-                  <a href="#projects" className="hover:text-[#f3f1ea] transition-colors">
-                    Production Systems
-                  </a>
-                </li>
-                <li>
-                  <a href="#benchmarks" className="hover:text-[#f3f1ea] transition-colors">
-                    Verified Benchmarks
-                  </a>
-                </li>
-                <li>
-                  <Link href="/sandboxes/rag" className="hover:text-[#f3f1ea] transition-colors">
-                    RAG + MCP Sandbox
+                  <Link
+                    href="/?record=helpdesk-agent"
+                    className="transition-colors hover:text-[var(--ink)]"
+                  >
+                    EX-01 · helpdesk-agent
                   </Link>
                 </li>
                 <li>
-                  <Link href="/sandboxes/docextract" className="hover:text-[#f3f1ea] transition-colors">
-                    DocExtract Validator Sandbox
+                  <Link
+                    href="/?record=docextract"
+                    className="transition-colors hover:text-[var(--ink)]"
+                  >
+                    EX-02 · docextract
                   </Link>
                 </li>
                 <li>
-                  <Link href="/projects/helpdesk-agent" className="hover:text-[#f3f1ea] transition-colors">
-                    helpdesk-agent Case Study
+                  <Link
+                    href="/?record=cgi-philippines"
+                    className="transition-colors hover:text-[var(--ink)]"
+                  >
+                    EX-03 · CGI Philippines
                   </Link>
                 </li>
                 <li>
-                  <Link href="/projects/docextract" className="hover:text-[#f3f1ea] transition-colors">
-                    docextract Case Study
+                  <Link
+                    href="/?record=msc-nu-laguna"
+                    className="transition-colors hover:text-[var(--ink)]"
+                  >
+                    EX-04 · MSC – NU Laguna
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href="/?record=nu-laguna"
+                    className="transition-colors hover:text-[var(--ink)]"
+                  >
+                    EX-05 · NU Laguna
                   </Link>
                 </li>
               </ul>
             </div>
           </div>
 
-          <div className="pt-8 flex flex-wrap items-center justify-between gap-4 text-[13px] text-[#9498a1]">
+          <div className="flex flex-wrap items-center justify-between gap-4 pt-6 text-[13px] text-[var(--muted)]">
             <span>{PROFILE.handle} · AI/ML Engineer</span>
             <span>Built with Next.js, TypeScript &amp; Tailwind CSS</span>
           </div>

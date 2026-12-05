@@ -24,9 +24,9 @@ const jetbrainsMono = JetBrains_Mono({
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: `${SITE_NAME} — AI/ML Engineer Portfolio`,
+  title: `${SITE_NAME} — Listening Room & AI/ML Portfolio`,
   description:
-    "Interactive AI/ML engineering portfolio for Exeryze showcasing grounded RAG + MCP agents (helpdesk-agent) and verified Document AI pipelines (docextract).",
+    "AI/ML engineering portfolio for Exeryze featuring grounded RAG + MCP agents (helpdesk-agent) and verified Document AI pipelines (docextract).",
   openGraph: {
     type: "website",
     siteName: SITE_NAME,
@@ -43,6 +43,8 @@ export const metadata: Metadata = {
   },
 };
 
+const THEME_INIT_SCRIPT = `(function(){try{var s=localStorage.getItem('exeryze-theme');var t=(s==='day'||s==='night')?s:(window.matchMedia('(prefers-color-scheme: dark)').matches?'night':'day');document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','day');}})();`;
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -51,15 +53,17 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`dark ${fraunces.variable} ${instrumentSans.variable} ${jetbrainsMono.variable}`}
-      data-mode="dark"
-      data-ground="painting"
+      suppressHydrationWarning
+      className={`${fraunces.variable} ${instrumentSans.variable} ${jetbrainsMono.variable}`}
       data-radius="soft"
     >
-      <body className="min-h-screen bg-[#090a0d] text-[#f3f1ea] antialiased selection:bg-[#7ab8d6]/25 selection:text-[#f3f1ea]">
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
+      <body className="min-h-screen bg-[var(--bg)] text-[var(--ink)] antialiased selection:bg-[var(--fr-accent-soft)] selection:text-[var(--ink)]">
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:rounded-lg focus:bg-[#f3f1ea] focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-[#090a0d]"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:rounded-lg focus:bg-[var(--fr-surface)] focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-[var(--fr-text)] focus:ring-2 focus:ring-[var(--room-focus)]"
         >
           Skip to main content
         </a>

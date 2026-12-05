@@ -9,7 +9,7 @@ describe("NotFound page", () => {
 
     expect(screen.getByText(/HTTP 404 \/\/ route_not_found/i)).toBeInTheDocument();
     expect(
-      screen.getByRole("heading", { name: /This route isn't in the index\./i }),
+      screen.getByRole("heading", { name: /Needle skipped\./i }),
     ).toBeInTheDocument();
 
     const hrefs = screen.getAllByRole("link").map((el) => el.getAttribute("href"));
