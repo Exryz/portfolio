@@ -62,7 +62,9 @@ function ListeningRoomInner({ projects, caseStudies }: ListeningRoomProps) {
       setTheme(attr);
       return;
     }
-    const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+    const prefersDark =
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-color-scheme: dark)").matches;
     const nextTheme: RoomTheme = prefersDark ? "night" : "day";
     document.documentElement.setAttribute("data-theme", nextTheme);
     setTheme(nextTheme);
