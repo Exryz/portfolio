@@ -4,8 +4,10 @@ import type { ComponentProps } from "react";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import HomePage from "@/app/page";
 import {
+  EXPERIENCE,
   PROFILE,
   PROJECTS,
+  getExperienceById,
   getProjectById,
   getTotalAutomatedTests,
 } from "@/data/portfolio";
@@ -41,9 +43,13 @@ beforeAll(() => {
 });
 
 describe("portfolio domain model", () => {
-  it("exposes Exeryze profile handle and both flagship projects", () => {
+  it("exposes Exeryze profile handle, flagship projects, and experience records", () => {
     expect(PROFILE.handle).toBe("Exeryze");
     expect(PROJECTS).toHaveLength(2);
+    expect(EXPERIENCE).toHaveLength(3);
+    expect(getExperienceById("nu-laguna")?.organization).toBe("National University Laguna");
+    expect(getExperienceById("cgi-philippines")?.role).toBe("AI/ML Intern");
+    expect(getExperienceById("msc-nu-laguna")?.role).toBe("AI/ML Lead");
   });
 
   it("exposes verified metrics for helpdesk-agent and docextract", () => {
@@ -60,12 +66,15 @@ describe("portfolio domain model", () => {
 });
 
 describe("HomePage", () => {
-  it("renders each project as a shelf button, wall CTAs, and catalogue benchmarks", () => {
+  it("renders all 5 shelf buttons, wall CTAs, benchmark ledger, and experience liner notes", () => {
     render(<HomePage />);
 
     const shelf = screen.getByRole("region", { name: /Record shelf/i });
     expect(within(shelf).getByRole("button", { name: /helpdesk-agent/i })).toBeInTheDocument();
     expect(within(shelf).getByRole("button", { name: /docextract/i })).toBeInTheDocument();
+    expect(within(shelf).getByRole("button", { name: /CGI Philippines/i })).toBeInTheDocument();
+    expect(within(shelf).getByRole("button", { name: /MSC – NU Laguna/i })).toBeInTheDocument();
+    expect(within(shelf).getByRole("button", { name: /NU Laguna \(EX-05\)/i })).toBeInTheDocument();
 
     const wall = screen.getByRole("region", { name: /Mounted project record/i });
     const wallLinks = within(wall)
@@ -77,9 +86,19 @@ describe("HomePage", () => {
     const catalogue = document.getElementById("catalogue");
     expect(catalogue).not.toBeNull();
     if (catalogue) {
-      expect(within(catalogue).getByText(/135 automated tests across RAG, MCP & Document AI/i)).toBeInTheDocument();
+      expect(
+        within(catalogue).getByText(/135 automated tests across RAG, MCP & Document AI/i),
+      ).toBeInTheDocument();
       expect(within(catalogue).getAllByText("99.1%").length).toBeGreaterThanOrEqual(1);
       expect(within(catalogue).getAllByText("0.966").length).toBeGreaterThanOrEqual(1);
+      expect(within(catalogue).getByText("CGI Philippines Inc.")).toBeInTheDocument();
+      expect(
+        within(catalogue).getByText("Microsoft Student Community – NU Laguna"),
+      ).toBeInTheDocument();
+      expect(within(catalogue).getByText("National University Laguna")).toBeInTheDocument();
+      expect(
+        within(catalogue).getByText(/Real-Time Exercise Form Assessment Using CNN-LSTM and MobileNetV2/i),
+      ).toBeInTheDocument();
     }
 
     const links = screen.getAllByRole("link").map((el) => el.getAttribute("href"));
