@@ -294,7 +294,7 @@ export default function HomePage() {
                               slug={experience.id}
                               name={experience.shortName}
                               catalogNo={catalogNo}
-                              size="md"
+                              size="sm"
                               className="h-full w-full"
                             />
                           </Link>

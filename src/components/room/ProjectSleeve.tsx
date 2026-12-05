@@ -105,7 +105,7 @@ export function ProjectSleeve({
             </div>
           )}
 
-          {/* Centered CGI wordmark seamlessly on pure white */}
+          {/* Centered CGI wordmark on white card stock */}
           <div
             className={`relative z-10 flex flex-1 items-center justify-center ${
               isMini ? "pl-[10%] pr-[6%]" : "pl-[13%] pr-[8%]"
