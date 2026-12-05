@@ -5,21 +5,17 @@ import { motion } from "motion/react";
 interface TonearmProps {
   isDropped: boolean;
   trackOffset?: number;
+  onToggle?: () => void;
 }
 
 /**
  * Wall-mounted brushed hi-fi tonearm.
- * Decorative/pointer visual only; parked at -4deg and swept across grooves at 29-38deg.
+ * Interactive when onToggle is provided; parked at -4deg clear of vinyl lip and swept at 29-38deg.
  */
-export function Tonearm({ isDropped, trackOffset = 0 }: TonearmProps) {
+export function Tonearm({ isDropped, trackOffset = 0, onToggle }: TonearmProps) {
   const angle = isDropped ? 29 + Math.min(9, Math.max(0, trackOffset)) : -4;
-
-  return (
-    <div
-      aria-hidden="true"
-      className="pointer-events-none absolute top-[9%] left-[124%] z-20 hidden w-[42%] md:block"
-    >
-      <div className="relative aspect-[120/200] w-full">
+  const inner = (
+    <div className="relative aspect-[120/200] w-full">
         {/* Fixed brushed aluminum wall pivot hub */}
         <svg
           viewBox="0 0 120 200"
@@ -117,6 +113,28 @@ export function Tonearm({ isDropped, trackOffset = 0 }: TonearmProps) {
           </svg>
         </motion.div>
       </div>
+  );
+
+  if (onToggle) {
+    return (
+      <button
+        type="button"
+        onClick={onToggle}
+        aria-label={isDropped ? "Lift tonearm needle" : "Drop tonearm needle"}
+        title={isDropped ? "Lift needle" : "Drop needle"}
+        className="pointer-events-auto absolute top-[9%] left-[124%] z-20 hidden w-[42%] cursor-pointer rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--room-focus)] md:block"
+      >
+        {inner}
+      </button>
+    );
+  }
+
+  return (
+    <div
+      aria-hidden="true"
+      className="pointer-events-none absolute top-[9%] left-[124%] z-20 hidden w-[42%] md:block"
+    >
+      {inner}
     </div>
   );
 }

@@ -24,12 +24,15 @@ interface WallStageProps {
   currentSong: MusicTrack;
   songIndex: number;
   isMusicPlaying: boolean;
+  isMuted: boolean;
+  volume: number;
   isSpinning: boolean;
   activeTrackIndex: number;
   onToggleSpin: () => void;
   onToggleMusic: () => void;
   onPrevSong: () => void;
   onNextSong: () => void;
+  onChangeVolume: (volume: number) => void;
   onNavigateHash?: (hashId: string) => void;
 }
 
@@ -107,12 +110,15 @@ export function WallStage({
   currentSong,
   songIndex,
   isMusicPlaying,
+  isMuted,
+  volume,
   isSpinning,
   activeTrackIndex,
   onToggleSpin,
   onToggleMusic,
   onPrevSong,
   onNextSong,
+  onChangeVolume,
   onNavigateHash,
 }: WallStageProps) {
   const { catalogNo, eyebrow, title, subtitle, summary, stack, tracks, theme } = record;
@@ -191,7 +197,7 @@ export function WallStage({
           <motion.div
             onClick={onToggleSpin}
             aria-hidden="true"
-            animate={{ x: "42%" }}
+            animate={{ x: isSpinning ? "42%" : "22%" }}
             transition={{ type: "spring", duration: 0.52, bounce: 0.06 }}
             className="absolute top-[3%] left-[3%] z-0 h-[94%] w-[94%] cursor-pointer rounded-full md:translate-x-0"
           >
@@ -275,6 +281,7 @@ export function WallStage({
           <Tonearm
             isDropped={isSpinning}
             trackOffset={activeTrackIndex * 2}
+            onToggle={onToggleSpin}
           />
         </div>
 
@@ -344,6 +351,16 @@ export function WallStage({
               >
                 <SkipForward className="h-3 w-3" aria-hidden="true" />
               </button>
+              <input
+                type="range"
+                min={0}
+                max={100}
+                step={1}
+                value={isMuted ? 0 : Math.round(volume * 100)}
+                onChange={(e) => onChangeVolume(Number(e.target.value) / 100)}
+                aria-label="Mobile music volume"
+                className="ml-1 h-1 w-12 shrink-0 cursor-pointer accent-[var(--wall-ink)]"
+              />
             </div>
           </div>
 
