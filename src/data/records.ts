@@ -54,9 +54,9 @@ export interface WallRecord {
 }
 
 export interface ShelfSlot {
-  readonly kind: "project" | "blank";
+  readonly kind: "record" | "blank";
   readonly id: string;
-  readonly slug?: CaseStudySlug;
+  readonly slug?: RecordSlug;
   readonly widthPx: number;
   readonly heightOffsetPx: number;
   readonly blankTone?: 1 | 2 | 3;
@@ -246,13 +246,14 @@ export function buildProjectRecords(
  */
 export const SHELF_SLOTS: readonly ShelfSlot[] = [
   { kind: "blank", id: "blank-1", widthPx: 14, heightOffsetPx: -2, blankTone: 1 },
-  { kind: "blank", id: "blank-2", widthPx: 16, heightOffsetPx: 1, blankTone: 2 },
+  { kind: "record", id: "slot-helpdesk-agent", slug: "helpdesk-agent", widthPx: 20, heightOffsetPx: 3 },
+  { kind: "blank", id: "blank-2", widthPx: 14, heightOffsetPx: 0, blankTone: 2 },
+  { kind: "record", id: "slot-docextract", slug: "docextract", widthPx: 20, heightOffsetPx: 2 },
   { kind: "blank", id: "blank-3", widthPx: 14, heightOffsetPx: -1, blankTone: 3 },
-  { kind: "project", id: "slot-helpdesk-agent", slug: "helpdesk-agent", widthPx: 20, heightOffsetPx: 3 },
-  { kind: "blank", id: "blank-4", widthPx: 15, heightOffsetPx: 0, blankTone: 2 },
-  { kind: "blank", id: "blank-5", widthPx: 14, heightOffsetPx: -2, blankTone: 1 },
-  { kind: "project", id: "slot-docextract", slug: "docextract", widthPx: 20, heightOffsetPx: 2 },
-  { kind: "blank", id: "blank-6", widthPx: 15, heightOffsetPx: 1, blankTone: 3 },
-  { kind: "blank", id: "blank-7", widthPx: 14, heightOffsetPx: -1, blankTone: 1 },
-  { kind: "blank", id: "blank-8", widthPx: 16, heightOffsetPx: 0, blankTone: 2 },
+  { kind: "record", id: "slot-cgi-philippines", slug: "cgi-philippines", widthPx: 19, heightOffsetPx: 2 },
+  { kind: "blank", id: "blank-4", widthPx: 14, heightOffsetPx: -2, blankTone: 1 },
+  { kind: "record", id: "slot-msc-nu-laguna", slug: "msc-nu-laguna", widthPx: 19, heightOffsetPx: 3 },
+  { kind: "blank", id: "blank-5", widthPx: 14, heightOffsetPx: 0, blankTone: 2 },
+  { kind: "record", id: "slot-nu-laguna", slug: "nu-laguna", widthPx: 20, heightOffsetPx: 3 },
+  { kind: "blank", id: "blank-6", widthPx: 15, heightOffsetPx: -1, blankTone: 3 },
 ];

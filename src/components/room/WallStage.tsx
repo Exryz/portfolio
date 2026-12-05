@@ -2,17 +2,79 @@
 
 import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
-import { ArrowRight, BookOpen, Disc3 } from "lucide-react";
-import type { ProjectRecord } from "@/data/records";
+import { ArrowRight, ArrowUpRight, BookOpen, Disc3 } from "lucide-react";
+import type { RecordCta, WallRecord } from "@/data/records";
 import { ProjectSleeve } from "./ProjectSleeve";
 import { Tonearm } from "./Tonearm";
 import { Vinyl } from "./Vinyl";
 
 interface WallStageProps {
-  record: ProjectRecord;
+  record: WallRecord;
   isSpinning: boolean;
   activeTrackIndex: number;
   onToggleSpin: () => void;
+}
+
+function CtaLink({
+  cta,
+  variant,
+  accentColor,
+}: {
+  cta: RecordCta;
+  variant: "primary" | "secondary";
+  accentColor: string;
+}) {
+  const isPrimary = variant === "primary";
+  const classes = isPrimary
+    ? "btn-press inline-flex h-9 items-center gap-1.5 rounded-lg border border-[var(--room-chrome-border)] bg-[var(--room-chrome-bg)] px-3.5 text-[12.5px] font-semibold text-[var(--wall-ink)] backdrop-blur-md hover:border-[var(--fr-accent)]"
+    : "btn-press inline-flex h-9 items-center gap-1.5 rounded-lg bg-[var(--wall-ink)] px-3.5 text-[12.5px] font-semibold text-[var(--fr-bg)] hover:opacity-90";
+
+  if (cta.external) {
+    return (
+      <a href={cta.href} target="_blank" rel="noreferrer" className={classes}>
+        <Disc3 className="h-3.5 w-3.5" aria-hidden="true" />
+        <span>{cta.label}</span>
+        <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+      </a>
+    );
+  }
+
+  if (cta.href.startsWith("/#")) {
+    const hashId = cta.href.slice(2);
+    return (
+      <a
+        href={`#${hashId}`}
+        onClick={(e) => {
+          const el = document.getElementById(hashId);
+          if (el) {
+            e.preventDefault();
+            el.scrollIntoView({ behavior: "smooth", block: "start" });
+          }
+        }}
+        className={classes}
+      >
+        {isPrimary ? (
+          <BookOpen className="h-3.5 w-3.5" style={{ color: accentColor }} aria-hidden="true" />
+        ) : (
+          <Disc3 className="h-3.5 w-3.5" aria-hidden="true" />
+        )}
+        <span>{cta.label}</span>
+        {!isPrimary && <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />}
+      </a>
+    );
+  }
+
+  return (
+    <Link href={cta.href} className={classes}>
+      {isPrimary ? (
+        <BookOpen className="h-3.5 w-3.5" style={{ color: accentColor }} aria-hidden="true" />
+      ) : (
+        <Disc3 className="h-3.5 w-3.5" aria-hidden="true" />
+      )}
+      <span>{cta.label}</span>
+      {!isPrimary && <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />}
+    </Link>
+  );
 }
 
 export function WallStage({
@@ -21,13 +83,13 @@ export function WallStage({
   activeTrackIndex,
   onToggleSpin,
 }: WallStageProps) {
-  const { project, caseStudy, catalogNo, year, tracks } = record;
+  const { catalogNo, eyebrow, title, subtitle, summary, stack, tracks, theme } = record;
   const currentTrack = tracks[activeTrackIndex] ?? tracks[0];
 
   return (
     <section
       aria-label="Mounted project record"
-      className="pointer-events-none relative z-10 flex flex-1 flex-col items-center justify-center px-5 pt-16 pb-2 md:absolute md:inset-x-0 md:top-[clamp(66px,11vh,108px)] md:bottom-[clamp(172px,24vh,234px)] md:pl-[clamp(120px,14vw,204px)] md:pr-[clamp(20px,3vw,44px)] md:pt-0 md:pb-0"
+      className="pointer-events-none relative z-10 flex flex-1 flex-col items-center justify-center px-5 pt-16 pb-2 md:absolute md:inset-x-0 md:top-[clamp(66px,11vh,108px)] md:bottom-[clamp(172px,24vh,234px)] md:pr-[clamp(20px,3vw,44px)] md:pl-[clamp(120px,14vw,204px)] md:pt-0 md:pb-0"
     >
       <div className="flex w-full max-w-[920px] flex-col items-center justify-center gap-6 md:flex-row md:gap-[clamp(20px,3vw,42px)]">
         {/* Desktop Left Typography Block + CTAs */}
@@ -41,19 +103,30 @@ export function WallStage({
               transition={{ duration: 0.24, ease: [0.23, 1, 0.32, 1] }}
             >
               <p className="font-mono-code text-[11px] font-medium tracking-[0.14em] text-[var(--wall-muted)] uppercase">
-                LP · {year} · {catalogNo}
+                {eyebrow}
               </p>
 
-              <h1 className="mt-1.5 font-display text-[clamp(1.7rem,2.6vw,2.45rem)] leading-[0.98] font-medium text-[var(--wall-ink)]">
-                {project.name}
+              <h1 className="mt-1.5 font-display text-[clamp(1.65rem,2.5vw,2.35rem)] leading-[0.98] font-medium text-[var(--wall-ink)]">
+                {title}
               </h1>
 
+              {subtitle && (
+                <div className="mt-1.5 flex items-center gap-2 font-mono-code text-[11px] font-medium text-[var(--wall-ink)]">
+                  <span
+                    aria-hidden="true"
+                    className="h-2 w-2 shrink-0 rounded-full ring-1 ring-black/15"
+                    style={{ backgroundColor: theme.accentTrim }}
+                  />
+                  <span className="truncate">{subtitle}</span>
+                </div>
+              )}
+
               <p className="mt-2.5 line-clamp-3 text-[13.5px] leading-relaxed text-[var(--wall-muted)]">
-                {project.tagline}
+                {summary}
               </p>
 
               <div className="mt-3 flex flex-wrap gap-1.5">
-                {project.stack.slice(0, 4).map((tech) => (
+                {stack.slice(0, 4).map((tech) => (
                   <span
                     key={tech}
                     className="rounded-md border border-[var(--room-chrome-border)] bg-[var(--room-chrome-bg)] px-2 py-0.5 font-mono-code text-[10.5px] text-[var(--wall-ink)] backdrop-blur-sm"
@@ -64,22 +137,16 @@ export function WallStage({
               </div>
 
               <div className="mt-4 flex flex-wrap items-center gap-2.5">
-                <Link
-                  href={`/projects/${record.slug}`}
-                  className="btn-press inline-flex h-9 items-center gap-1.5 rounded-lg border border-[var(--room-chrome-border)] bg-[var(--room-chrome-bg)] px-3.5 text-[12.5px] font-semibold text-[var(--wall-ink)] backdrop-blur-md hover:border-[var(--fr-accent)]"
-                >
-                  <BookOpen className="h-3.5 w-3.5 text-[var(--fr-accent)]" aria-hidden="true" />
-                  <span>Read the liner notes</span>
-                </Link>
-
-                <Link
-                  href={caseStudy.sandboxHref}
-                  className="btn-press inline-flex h-9 items-center gap-1.5 rounded-lg bg-[var(--wall-ink)] px-3.5 text-[12.5px] font-semibold text-[var(--fr-bg)] hover:opacity-90"
-                >
-                  <Disc3 className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Drop the needle</span>
-                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                </Link>
+                <CtaLink
+                  cta={record.primaryCta}
+                  variant="primary"
+                  accentColor={theme.accentPrimary}
+                />
+                <CtaLink
+                  cta={record.secondaryCta}
+                  variant="secondary"
+                  accentColor={theme.accentPrimary}
+                />
               </div>
             </motion.div>
           </AnimatePresence>
@@ -87,7 +154,6 @@ export function WallStage({
 
         {/* Center Mounted Sleeve + Sliding Vinyl Disc + Wall Tonearm */}
         <div className="pointer-events-auto relative mr-10 aspect-square w-[clamp(172px,46vw,210px)] shrink-0 select-none md:mr-[clamp(48px,7vw,98px)] md:w-[clamp(200px,21.5vw,258px)]">
-          {/* Sliding Vinyl Disc behind sleeve (decorative pointer affordance) */}
           <motion.div
             onClick={onToggleSpin}
             aria-hidden="true"
@@ -98,12 +164,13 @@ export function WallStage({
             <Vinyl
               slug={record.slug}
               catalogNo={catalogNo}
-              labelColor={record.spineBg}
+              labelColor={theme.vinylLabelBg}
+              labelRingColor={theme.vinylLabelRing}
+              showMotif={theme.showBlueMoonWeed}
               isSpinning={isSpinning}
             />
           </motion.div>
 
-          {/* Mounted Cardboard Sleeve (decorative pointer affordance) */}
           <div
             onClick={onToggleSpin}
             aria-hidden="true"
@@ -121,7 +188,7 @@ export function WallStage({
               >
                 <ProjectSleeve
                   slug={record.slug}
-                  name={project.name}
+                  name={title}
                   catalogNo={catalogNo}
                   size="lg"
                   className="h-full w-full"
@@ -139,17 +206,22 @@ export function WallStage({
         {/* Mobile (<768px) Typography + CTAs cleanly stacked below centered sleeve */}
         <div className="pointer-events-auto w-full max-w-md text-center md:hidden">
           <p className="font-mono-code text-[11px] font-medium tracking-[0.14em] text-[var(--wall-muted)] uppercase">
-            LP · {year} · {catalogNo} · {currentTrack?.code} {currentTrack?.title}
+            {eyebrow} · {currentTrack?.code} {currentTrack?.title}
           </p>
           <h1 className="mt-1 font-display text-2xl font-medium text-[var(--wall-ink)]">
-            {project.name}
+            {title}
           </h1>
+          {subtitle && (
+            <p className="mt-0.5 font-mono-code text-[11px] text-[var(--wall-muted)]">
+              {subtitle}
+            </p>
+          )}
           <p className="mt-1.5 line-clamp-2 text-[13px] leading-relaxed text-[var(--wall-muted)]">
-            {project.tagline}
+            {summary}
           </p>
 
           <div className="mt-2.5 flex flex-wrap justify-center gap-1.5">
-            {project.stack.slice(0, 4).map((tech) => (
+            {stack.slice(0, 4).map((tech) => (
               <span
                 key={tech}
                 className="rounded-md border border-[var(--room-chrome-border)] bg-[var(--room-chrome-bg)] px-2 py-0.5 font-mono-code text-[10px] text-[var(--wall-ink)]"
@@ -160,22 +232,16 @@ export function WallStage({
           </div>
 
           <div className="mt-3.5 flex flex-wrap items-center justify-center gap-2.5">
-            <Link
-              href={`/projects/${record.slug}`}
-              className="btn-press inline-flex h-10 items-center gap-1.5 rounded-lg border border-[var(--room-chrome-border)] bg-[var(--room-chrome-bg)] px-3.5 text-[13px] font-semibold text-[var(--wall-ink)] backdrop-blur-md"
-            >
-              <BookOpen className="h-3.5 w-3.5 text-[var(--fr-accent)]" aria-hidden="true" />
-              <span>Read the liner notes</span>
-            </Link>
-
-            <Link
-              href={caseStudy.sandboxHref}
-              className="btn-press inline-flex h-10 items-center gap-1.5 rounded-lg bg-[var(--wall-ink)] px-3.5 text-[13px] font-semibold text-[var(--fr-bg)]"
-            >
-              <Disc3 className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Drop the needle</span>
-              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-            </Link>
+            <CtaLink
+              cta={record.primaryCta}
+              variant="primary"
+              accentColor={theme.accentPrimary}
+            />
+            <CtaLink
+              cta={record.secondaryCta}
+              variant="secondary"
+              accentColor={theme.accentPrimary}
+            />
           </div>
         </div>
       </div>

@@ -2,11 +2,11 @@
 
 import Link from "next/link";
 import { SkipBack, SkipForward } from "lucide-react";
-import type { ProjectRecord } from "@/data/records";
+import type { WallRecord } from "@/data/records";
 import { ProjectSleeve } from "./ProjectSleeve";
 
 interface NowPlayingProps {
-  record: ProjectRecord;
+  record: WallRecord;
   activeTrackIndex: number;
   onPrevProject: () => void;
   onNextProject: () => void;
@@ -25,12 +25,12 @@ export function NowPlaying({
   return (
     <aside
       aria-label="Now playing"
-      className="pointer-events-auto absolute right-[clamp(24px,19vw,272px)] bottom-[clamp(184px,24.5vh,228px)] z-25 hidden w-[292px] overflow-hidden rounded-xl border border-[var(--room-chrome-border)] bg-[var(--room-chrome-bg)] shadow-[0_14px_34px_-10px_rgba(16,20,30,0.22)] backdrop-blur-xl md:block"
+      className="pointer-events-auto absolute right-[clamp(24px,19vw,272px)] bottom-[clamp(184px,24.5vh,228px)] z-25 hidden w-[296px] overflow-hidden rounded-xl border border-[var(--room-chrome-border)] bg-[var(--room-chrome-bg)] shadow-[0_14px_34px_-10px_rgba(16,20,30,0.22)] backdrop-blur-xl md:block"
     >
       <div className="flex items-center gap-3 px-3 py-2.5">
         <ProjectSleeve
           slug={record.slug}
-          name={record.project.name}
+          name={record.title}
           catalogNo={record.catalogNo}
           size="sm"
           className="h-9 w-9 shrink-0 rounded-[4px]"
@@ -38,7 +38,7 @@ export function NowPlaying({
 
         <div className="min-w-0 flex-1">
           <p className="truncate text-[11.5px] font-semibold text-[var(--wall-ink)]">
-            Now playing: {record.project.name}
+            Now playing: {record.title}
           </p>
           <p className="mt-0.5 truncate font-mono-code text-[10px] text-[var(--wall-muted)]">
             {activeTrack?.code} · {activeTrack?.title}
@@ -49,7 +49,7 @@ export function NowPlaying({
           <button
             type="button"
             onClick={onPrevProject}
-            aria-label="Previous project"
+            aria-label="Previous record"
             className="btn-press flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-[var(--wall-muted)] hover:bg-[var(--fr-accent-soft)] hover:text-[var(--wall-ink)]"
           >
             <SkipBack className="h-3.5 w-3.5" aria-hidden="true" />
@@ -57,7 +57,7 @@ export function NowPlaying({
           <button
             type="button"
             onClick={onNextProject}
-            aria-label="Next project"
+            aria-label="Next record"
             className="btn-press flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-[var(--wall-muted)] hover:bg-[var(--fr-accent-soft)] hover:text-[var(--wall-ink)]"
           >
             <SkipForward className="h-3.5 w-3.5" aria-hidden="true" />
@@ -65,24 +65,40 @@ export function NowPlaying({
         </div>
       </div>
 
-      {/* Tracklist deep-links matching case study sections & sandbox */}
+      {/* Tracklist controls: project tracks navigate to deep-dive anchors; history tracks cycle highlights */}
       <div className="flex items-center justify-between gap-1 border-t border-[var(--room-chrome-border)] px-2.5 py-1.5">
         {record.tracks.map((track, idx) => {
           const isCurrent = idx === activeTrackIndex;
+          const pillClass = `btn-press rounded px-1.5 py-0.5 font-mono-code text-[10px] transition-colors ${
+            isCurrent
+              ? "bg-[var(--wall-ink)] font-semibold text-[var(--fr-bg)]"
+              : "text-[var(--wall-muted)] hover:bg-[var(--fr-accent-soft)] hover:text-[var(--wall-ink)]"
+          }`;
+
+          if (record.kind === "project") {
+            return (
+              <Link
+                key={track.code}
+                href={track.href}
+                onClick={() => onSelectTrack(idx)}
+                title={`${track.code} — ${track.title}`}
+                className={pillClass}
+              >
+                {track.code}
+              </Link>
+            );
+          }
+
           return (
-            <Link
+            <button
               key={track.code}
-              href={track.href}
+              type="button"
               onClick={() => onSelectTrack(idx)}
               title={`${track.code} — ${track.title}`}
-              className={`btn-press rounded px-1.5 py-0.5 font-mono-code text-[10px] transition-colors ${
-                isCurrent
-                  ? "bg-[var(--wall-ink)] font-semibold text-[var(--fr-bg)]"
-                  : "text-[var(--wall-muted)] hover:bg-[var(--fr-accent-soft)] hover:text-[var(--wall-ink)]"
-              }`}
+              className={`cursor-pointer ${pillClass}`}
             >
               {track.code}
-            </Link>
+            </button>
           );
         })}
       </div>

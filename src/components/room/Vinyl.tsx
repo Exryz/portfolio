@@ -4,6 +4,8 @@ interface VinylProps {
   slug: string;
   catalogNo: string;
   labelColor: string;
+  labelRingColor: string;
+  showMotif?: boolean;
   isSpinning: boolean;
 }
 
@@ -11,6 +13,8 @@ export function Vinyl({
   slug,
   catalogNo,
   labelColor,
+  labelRingColor,
+  showMotif = true,
   isSpinning,
 }: VinylProps) {
   return (
@@ -46,21 +50,34 @@ export function Vinyl({
         className="pointer-events-none absolute inset-[26%] rounded-full ring-1 ring-white/10"
       />
 
-      {/* Pressed center label with Blue Moon Weed motif */}
+      {/* Pressed center label with brand trim ring */}
       <div
-        className="absolute inset-[33%] flex flex-col items-center justify-between rounded-full p-[6%] text-center shadow-inner ring-1 ring-black/30"
-        style={{ backgroundColor: labelColor }}
+        className="absolute inset-[33%] flex flex-col items-center justify-between rounded-full p-[7%] text-center shadow-inner ring-2"
+        style={{
+          backgroundColor: labelColor,
+          boxShadow: `inset 0 0 0 2px ${labelRingColor}`,
+        }}
       >
         <div className="flex items-center gap-1">
-          <BlueMoonWeed className="h-3 w-3" idPrefix={`vinyl-${slug}`} />
-          <span className="font-mono-code text-[5.5px] font-semibold tracking-[0.14em] text-white/90 uppercase">
+          {showMotif ? (
+            <BlueMoonWeed className="h-3 w-3" idPrefix={`vinyl-${slug}`} />
+          ) : (
+            <span
+              className="h-2 w-2 rounded-full"
+              style={{ backgroundColor: labelRingColor }}
+            />
+          )}
+          <span className="font-mono-code text-[5.5px] font-semibold tracking-[0.14em] text-white/95 uppercase">
             {catalogNo}
           </span>
         </div>
-        <span className="max-w-full truncate text-[6px] font-bold tracking-tight text-white uppercase">
+        <span className="max-w-full truncate text-[5.5px] font-bold tracking-tight text-white uppercase">
           {slug}
         </span>
-        <span className="font-mono-code text-[5px] text-white/80">
+        <span
+          className="font-mono-code text-[5px] font-semibold"
+          style={{ color: labelRingColor }}
+        >
           33⅓ RPM
         </span>
         {/* Spindle hole */}

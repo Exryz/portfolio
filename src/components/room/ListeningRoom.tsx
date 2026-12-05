@@ -4,9 +4,9 @@ import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { MotionConfig, useReducedMotion } from "motion/react";
-import type { CaseStudy, CaseStudySlug } from "@/data/case-studies";
-import type { PortfolioProject } from "@/data/portfolio";
-import { buildProjectRecords } from "@/data/records";
+import type { CaseStudy } from "@/data/case-studies";
+import { EXPERIENCE, type ExperienceEntry, type PortfolioProject } from "@/data/portfolio";
+import { buildWallRecords, type RecordSlug } from "@/data/records";
 import { NowPlaying } from "./NowPlaying";
 import { RecordShelf } from "./RecordShelf";
 import { TopBar, type RoomTheme } from "./TopBar";
@@ -15,39 +15,43 @@ import { WallStage } from "./WallStage";
 interface ListeningRoomProps {
   projects: readonly PortfolioProject[];
   caseStudies: readonly CaseStudy[];
+  experiences?: readonly ExperienceEntry[];
 }
 
 function isValidSlug(
   value: string | null,
-  validSlugs: readonly CaseStudySlug[],
-): value is CaseStudySlug {
+  validSlugs: readonly RecordSlug[],
+): value is RecordSlug {
   return value !== null && (validSlugs as readonly string[]).includes(value);
 }
 
-function ListeningRoomInner({ projects, caseStudies }: ListeningRoomProps) {
+function ListeningRoomInner({
+  projects,
+  caseStudies,
+  experiences = EXPERIENCE,
+}: ListeningRoomProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const prefersReducedMotion = useReducedMotion();
 
   const records = useMemo(
-    () => buildProjectRecords(projects, caseStudies),
-    [projects, caseStudies],
+    () => buildWallRecords(projects, caseStudies, experiences),
+    [projects, caseStudies, experiences],
   );
   const validSlugs = useMemo(() => records.map((r) => r.slug), [records]);
-  const fallbackSlug: CaseStudySlug = validSlugs[0] ?? "helpdesk-agent";
+  const fallbackSlug: RecordSlug = validSlugs[0] ?? "helpdesk-agent";
 
   const paramSlug = searchParams?.get("record") ?? null;
   const initialSlug = isValidSlug(paramSlug, validSlugs)
     ? paramSlug
     : fallbackSlug;
 
-  const [mountedSlug, setMountedSlug] = useState<CaseStudySlug>(initialSlug);
+  const [mountedSlug, setMountedSlug] = useState<RecordSlug>(initialSlug);
   const [activeTrackIndex, setActiveTrackIndex] = useState(0);
   const [userSpinPreference, setUserSpinPreference] = useState(true);
   const [theme, setTheme] = useState<RoomTheme>("day");
   const [activeSection, setActiveSection] = useState<"wall" | "shelf">("wall");
 
-  // Keep mounted record synced if URL ?record= changes externally
   useEffect(() => {
     if (isValidSlug(paramSlug, validSlugs) && paramSlug !== mountedSlug) {
       setMountedSlug(paramSlug);
@@ -55,7 +59,6 @@ function ListeningRoomInner({ projects, caseStudies }: ListeningRoomProps) {
     }
   }, [paramSlug, validSlugs, mountedSlug]);
 
-  // Hydrate theme from pre-paint document attribute or media query
   useEffect(() => {
     const attr = document.documentElement.getAttribute("data-theme");
     if (attr === "day" || attr === "night") {
@@ -91,7 +94,7 @@ function ListeningRoomInner({ projects, caseStudies }: ListeningRoomProps) {
   const activeRecord = records[activeIndex] ?? records[0];
 
   const handleSelectRecord = useCallback(
-    (slug: CaseStudySlug) => {
+    (slug: RecordSlug) => {
       setMountedSlug(slug);
       setActiveTrackIndex(0);
       setUserSpinPreference(true);
@@ -100,7 +103,7 @@ function ListeningRoomInner({ projects, caseStudies }: ListeningRoomProps) {
     [router],
   );
 
-  const stepProject = useCallback(
+  const stepRecord = useCallback(
     (delta: number) => {
       if (records.length === 0) return;
       const nextIdx = (activeIndex + delta + records.length) % records.length;
@@ -126,23 +129,22 @@ function ListeningRoomInner({ projects, caseStudies }: ListeningRoomProps) {
     [prefersReducedMotion],
   );
 
-  // Global Left/Right arrow navigation across projects when focus is not inside a form control
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       const tag = (e.target as HTMLElement | null)?.tagName;
       if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
       if (e.key === "ArrowRight") {
         e.preventDefault();
-        stepProject(1);
+        stepRecord(1);
       } else if (e.key === "ArrowLeft") {
         e.preventDefault();
-        stepProject(-1);
+        stepRecord(-1);
       }
     };
 
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [stepProject]);
+  }, [stepRecord]);
 
   if (!activeRecord) return null;
 
@@ -154,7 +156,6 @@ function ListeningRoomInner({ projects, caseStudies }: ListeningRoomProps) {
         id="top"
         className="relative flex min-h-dvh w-full flex-col overflow-hidden bg-[var(--fr-bg)] md:h-dvh md:min-h-[640px]"
       >
-        {/* Day ("Silver Morning") & Night ("Night of Shooting Stars") backdrops */}
         <Image
           src="/room/room-day.jpg"
           alt=""
@@ -193,8 +194,8 @@ function ListeningRoomInner({ projects, caseStudies }: ListeningRoomProps) {
         <NowPlaying
           record={activeRecord}
           activeTrackIndex={activeTrackIndex}
-          onPrevProject={() => stepProject(-1)}
-          onNextProject={() => stepProject(1)}
+          onPrevProject={() => stepRecord(-1)}
+          onNextProject={() => stepRecord(1)}
           onSelectTrack={setActiveTrackIndex}
         />
 
@@ -208,8 +209,12 @@ function ListeningRoomInner({ projects, caseStudies }: ListeningRoomProps) {
   );
 }
 
-function ListeningRoomFallback({ projects, caseStudies }: ListeningRoomProps) {
-  const records = buildProjectRecords(projects, caseStudies);
+function ListeningRoomFallback({
+  projects,
+  caseStudies,
+  experiences = EXPERIENCE,
+}: ListeningRoomProps) {
+  const records = buildWallRecords(projects, caseStudies, experiences);
   const firstRecord = records[0];
   if (!firstRecord) return null;
 

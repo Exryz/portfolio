@@ -2,13 +2,12 @@
 
 import { useRef, useState, type KeyboardEvent } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { SHELF_SLOTS, type ProjectRecord } from "@/data/records";
-import type { CaseStudySlug } from "@/data/case-studies";
+import { SHELF_SLOTS, type RecordSlug, type WallRecord } from "@/data/records";
 
 interface RecordShelfProps {
-  records: readonly ProjectRecord[];
-  mountedSlug: CaseStudySlug;
-  onSelectRecord: (slug: CaseStudySlug) => void;
+  records: readonly WallRecord[];
+  mountedSlug: RecordSlug;
+  onSelectRecord: (slug: RecordSlug) => void;
 }
 
 export function RecordShelf({
@@ -26,28 +25,28 @@ export function RecordShelf({
 
   const hoveredSlot = hoveredIndex >= 0 ? SHELF_SLOTS[hoveredIndex] : null;
   const hoveredRecord =
-    hoveredSlot?.kind === "project" &&
+    hoveredSlot?.kind === "record" &&
     hoveredSlot.slug &&
     hoveredSlot.slug !== mountedSlug
       ? records.find((r) => r.slug === hoveredSlot.slug) ?? null
       : null;
 
-  const projectSlugs = records.map((r) => r.slug);
+  const orderedSlugs = records.map((r) => r.slug);
 
   function handleSpineKeyDown(
     e: KeyboardEvent<HTMLButtonElement>,
-    currentSlug: CaseStudySlug,
+    currentSlug: RecordSlug,
   ) {
     if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
     e.preventDefault();
     e.stopPropagation();
 
-    const idx = projectSlugs.indexOf(currentSlug);
-    if (idx < 0 || projectSlugs.length === 0) return;
+    const idx = orderedSlugs.indexOf(currentSlug);
+    if (idx < 0 || orderedSlugs.length === 0) return;
 
     const delta = e.key === "ArrowRight" ? 1 : -1;
-    const nextIdx = (idx + delta + projectSlugs.length) % projectSlugs.length;
-    const nextSlug = projectSlugs[nextIdx];
+    const nextIdx = (idx + delta + orderedSlugs.length) % orderedSlugs.length;
+    const nextSlug = orderedSlugs[nextIdx];
     if (!nextSlug) return;
 
     onSelectRecord(nextSlug);
@@ -60,7 +59,7 @@ export function RecordShelf({
       className="pointer-events-none relative z-20 mt-auto flex w-full flex-col items-center px-3 pb-4 md:absolute md:inset-x-0 md:bottom-[clamp(38px,7.5vh,76px)] md:px-4 md:pb-0"
     >
       <div className="pointer-events-auto relative flex max-w-full flex-col items-center">
-        {/* Hover tooltip above lifted project spine (desktop only) */}
+        {/* Hover tooltip above lifted record spine (desktop only) */}
         <div className="pointer-events-none relative z-40 hidden h-10 w-full md:block">
           <AnimatePresence>
             {hoveredRecord && (
@@ -74,10 +73,10 @@ export function RecordShelf({
               >
                 <span
                   className="h-2 w-2 shrink-0 rounded-full"
-                  style={{ backgroundColor: hoveredRecord.accentCss }}
+                  style={{ backgroundColor: hoveredRecord.theme.accentTrim }}
                 />
                 <span className="text-[11px] font-semibold tracking-tight">
-                  {hoveredRecord.project.name}
+                  {hoveredRecord.title}
                 </span>
                 <span className="font-mono-code text-[10px] opacity-70">
                   {hoveredRecord.catalogNo}
@@ -168,7 +167,7 @@ export function RecordShelf({
                   }
                 }}
                 aria-pressed={isMounted}
-                aria-label={`${record.project.name} (${record.catalogNo})`}
+                aria-label={`${record.title} (${record.catalogNo})`}
                 animate={{
                   y: liftY,
                   rotate: isMounted || isHovered ? 0 : neighborTilt,
@@ -182,23 +181,35 @@ export function RecordShelf({
                 style={{
                   width: `${slot.widthPx}px`,
                   height: `${spineHeight}px`,
-                  backgroundColor: record.spineBg,
-                  color: record.spineInk,
+                  backgroundColor: record.theme.spineBg,
+                  color: record.theme.spineInk,
                   zIndex: isHovered ? 30 : isNeighbor ? 20 : 10,
                   boxShadow:
                     isHovered && !isMounted
                       ? "0 14px 24px -6px rgba(18,14,10,0.34), inset 2px 0 0 rgba(255,255,255,0.28), inset -2px 0 3px rgba(0,0,0,0.24)"
                       : "inset 2px 0 0 rgba(255,255,255,0.22), inset -2px 0 3px rgba(0,0,0,0.22)",
                 }}
-                className={`relative flex shrink-0 snap-center cursor-pointer flex-col items-center justify-between rounded-t-[2px] py-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--room-focus)] ${
+                className={`relative flex shrink-0 snap-center cursor-pointer flex-col items-center justify-between overflow-hidden rounded-t-[2px] py-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--room-focus)] ${
                   isMounted ? "opacity-35" : "opacity-100"
                 }`}
               >
-                <span className="h-[3px] w-[5px] rounded-full bg-current opacity-35" />
-                <span className="spine-text-vertical max-h-[76px] overflow-hidden text-[7.5px] font-bold tracking-[0.07em] uppercase">
-                  {record.project.name}
+                {/* Top brand trim stripe */}
+                <span
+                  aria-hidden="true"
+                  className="h-[3px] w-full shrink-0 opacity-90"
+                  style={{ backgroundColor: record.theme.spineTrim }}
+                />
+
+                <span className="spine-text-vertical max-h-[76px] overflow-hidden text-[7px] font-bold tracking-[0.07em] uppercase">
+                  {record.title}
                 </span>
-                <span className="h-[4px] w-[55%] rounded-[1px] bg-current opacity-30" />
+
+                {/* Bottom brand trim stripe */}
+                <span
+                  aria-hidden="true"
+                  className="h-[4px] w-full shrink-0 opacity-90"
+                  style={{ backgroundColor: record.theme.spineTrim }}
+                />
 
                 {isMounted && (
                   <span
@@ -214,7 +225,7 @@ export function RecordShelf({
         {/* Architectural floating ledge */}
         <div
           aria-hidden="true"
-          className="relative z-0 h-[16px] w-full min-w-[270px] rounded-[2px] border-t"
+          className="relative z-0 h-[16px] w-full min-w-[290px] rounded-[2px] border-t"
           style={{
             borderColor: "var(--shelf-top)",
             background:
