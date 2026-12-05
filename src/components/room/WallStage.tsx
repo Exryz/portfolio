@@ -2,7 +2,17 @@
 
 import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
-import { ArrowRight, ArrowUpRight, BookOpen, Disc3 } from "lucide-react";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  BookOpen,
+  Disc3,
+  Pause,
+  Play,
+  SkipBack,
+  SkipForward,
+} from "lucide-react";
+import type { ListeningAlbum, MusicTrack } from "@/data/listening";
 import type { RecordCta, WallRecord } from "@/data/records";
 import { ProjectSleeve } from "./ProjectSleeve";
 import { Tonearm } from "./Tonearm";
@@ -10,9 +20,16 @@ import { Vinyl } from "./Vinyl";
 
 interface WallStageProps {
   record: WallRecord;
+  album: ListeningAlbum;
+  currentSong: MusicTrack;
+  songIndex: number;
+  isMusicPlaying: boolean;
   isSpinning: boolean;
   activeTrackIndex: number;
   onToggleSpin: () => void;
+  onToggleMusic: () => void;
+  onPrevSong: () => void;
+  onNextSong: () => void;
   onNavigateHash?: (hashId: string) => void;
 }
 
@@ -86,9 +103,16 @@ function CtaLink({
 
 export function WallStage({
   record,
+  album,
+  currentSong,
+  songIndex,
+  isMusicPlaying,
   isSpinning,
   activeTrackIndex,
   onToggleSpin,
+  onToggleMusic,
+  onPrevSong,
+  onNextSong,
   onNavigateHash,
 }: WallStageProps) {
   const { catalogNo, eyebrow, title, subtitle, summary, stack, tracks, theme } = record;
@@ -162,8 +186,8 @@ export function WallStage({
           </AnimatePresence>
         </div>
 
-        {/* Center Mounted Sleeve + Sliding Vinyl Disc + Wall Tonearm */}
-        <div className="pointer-events-auto relative mr-10 aspect-square w-[clamp(148px,40vw,196px)] shrink-0 select-none md:mr-[clamp(48px,7vw,98px)] md:w-[clamp(200px,21.5vw,258px)]">
+        {/* Center Mounted Sleeve + Hovering Corner Music Cover + Sliding Vinyl Disc + Wall Tonearm */}
+        <div className="pointer-events-auto relative mr-10 aspect-square w-[clamp(140px,37vw,186px)] shrink-0 select-none md:mr-[clamp(48px,7vw,98px)] md:w-[clamp(200px,21.5vw,258px)]">
           <motion.div
             onClick={onToggleSpin}
             aria-hidden="true"
@@ -207,14 +231,55 @@ export function WallStage({
             </AnimatePresence>
           </div>
 
+          {/* Floating semi-transparent music album cover on the corner of the sleeve */}
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              onToggleMusic();
+            }}
+            aria-label={`${isMusicPlaying ? "Pause" : "Play"} ${album.title} by ${album.artist}`}
+            title={`${album.artist} — ${album.title}`}
+            className={`group/music absolute -top-2.5 -right-2.5 z-30 h-[50px] w-[50px] cursor-pointer rounded-[6px] transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--room-focus)] md:-top-3.5 md:-right-3.5 md:h-[72px] md:w-[72px] ${
+              isMusicPlaying
+                ? "-rotate-1 scale-[1.02] opacity-90"
+                : "rotate-3 opacity-75 hover:-translate-y-0.5 hover:rotate-0 hover:scale-105 hover:opacity-95"
+            }`}
+          >
+            <div className="relative h-full w-full overflow-hidden rounded-[6px] bg-black/30 ring-1 ring-white/50 shadow-[0_12px_28px_-6px_rgba(8,12,22,0.55)] backdrop-blur-[2px]">
+              <img
+                src={album.coverSrc}
+                alt={`${album.title} by ${album.artist}`}
+                draggable={false}
+                className="h-full w-full object-cover"
+              />
+              <span
+                aria-hidden="true"
+                className="absolute right-1 bottom-1 flex h-4.5 w-4.5 items-center justify-center rounded-full bg-black/70 text-white backdrop-blur-xs"
+              >
+                {isMusicPlaying ? (
+                  <Pause className="h-2.5 w-2.5" />
+                ) : (
+                  <Play className="h-2.5 w-2.5 translate-x-[0.5px]" />
+                )}
+              </span>
+            </div>
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute -top-7 right-0 hidden rounded-full border border-[var(--room-chrome-border)] bg-[var(--wall-ink)] px-2.5 py-0.5 font-mono-code text-[9.5px] whitespace-nowrap text-[var(--fr-bg)] opacity-0 shadow-md transition-opacity group-hover/music:opacity-100 group-focus-visible/music:opacity-100 md:block"
+            >
+              {album.artist} — {album.shortTitle}
+            </span>
+          </button>
+
           <Tonearm
             isDropped={isSpinning}
             trackOffset={activeTrackIndex * 2}
           />
         </div>
 
-        {/* Mobile (<768px) Typography + CTAs inside frosted card below centered sleeve */}
-        <div className="pointer-events-auto w-full max-w-md rounded-2xl border border-[var(--room-chrome-border)] bg-[var(--room-chrome-bg)] p-3.5 text-center shadow-[0_14px_32px_-10px_rgba(12,16,26,0.24)] backdrop-blur-xl md:hidden">
+        {/* Mobile (<768px) Typography + Music Strip + CTAs inside frosted card */}
+        <div className="pointer-events-auto w-full max-w-md rounded-2xl border border-[var(--room-chrome-border)] bg-[var(--room-chrome-bg)] p-3 text-center shadow-[0_14px_32px_-10px_rgba(12,16,26,0.24)] backdrop-blur-xl md:hidden">
           <p className="font-mono-code text-[10.5px] font-medium tracking-[0.14em] text-[var(--wall-muted)] uppercase">
             {eyebrow} · {currentTrack?.code} {currentTrack?.title}
           </p>
@@ -226,7 +291,7 @@ export function WallStage({
               {subtitle}
             </p>
           )}
-          <p className="mt-1.5 line-clamp-2 text-[12.5px] leading-relaxed text-[var(--wall-muted)]">
+          <p className="mt-1 line-clamp-2 text-[12px] leading-snug text-[var(--wall-muted)]">
             {summary}
           </p>
 
@@ -241,7 +306,48 @@ export function WallStage({
             ))}
           </div>
 
-          <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
+          <div className="mt-2 flex items-center gap-2 rounded-xl border border-[var(--room-chrome-border)] bg-[var(--fr-bg)]/65 px-2.5 py-1.5 text-left">
+            <button
+              type="button"
+              onClick={onToggleMusic}
+              aria-label={isMusicPlaying ? "Pause music" : "Play music"}
+              className="btn-press flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[var(--wall-ink)] text-[var(--fr-bg)]"
+            >
+              {isMusicPlaying ? (
+                <Pause className="h-3 w-3" aria-hidden="true" />
+              ) : (
+                <Play className="h-3 w-3 translate-x-[0.5px]" aria-hidden="true" />
+              )}
+            </button>
+            <div className="min-w-0 flex-1">
+              <p className="truncate font-mono-code text-[10px] font-medium text-[var(--wall-ink)]">
+                {String(songIndex + 1).padStart(2, "0")} · {currentSong.title}
+              </p>
+              <p className="truncate text-[9.5px] text-[var(--wall-muted)]">
+                {album.artist} · {album.shortTitle}
+              </p>
+            </div>
+            <div className="flex shrink-0 items-center gap-0.5">
+              <button
+                type="button"
+                onClick={onPrevSong}
+                aria-label="Previous song"
+                className="btn-press flex h-6 w-6 cursor-pointer items-center justify-center rounded-full text-[var(--wall-muted)] hover:text-[var(--wall-ink)]"
+              >
+                <SkipBack className="h-3 w-3" aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                onClick={onNextSong}
+                aria-label="Next song"
+                className="btn-press flex h-6 w-6 cursor-pointer items-center justify-center rounded-full text-[var(--wall-muted)] hover:text-[var(--wall-ink)]"
+              >
+                <SkipForward className="h-3 w-3" aria-hidden="true" />
+              </button>
+            </div>
+          </div>
+
+          <div className="mt-2.5 flex flex-wrap items-center justify-center gap-2">
             <CtaLink
               cta={record.primaryCta}
               variant="primary"
