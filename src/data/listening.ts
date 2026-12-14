@@ -5,6 +5,7 @@ export interface MusicTrack {
   readonly number: number;
   readonly title: string;
   readonly durationSec: number;
+  readonly youtubeVideoId?: string;
 }
 
 export interface ListeningAlbum {
@@ -31,7 +32,6 @@ export const LISTENING: readonly ListeningAlbum[] = [
     "coverSrc": "/music/helpdesk-agent.jpg",
     "deezerAlbumId": 848104422,
     "youtubePlaylistIds": [
-      "PLxA687tYuMWgB_IsqrM0I6r3NzLMifECD",
       "PL7kKt8vvjl0FFwNTRNUz8sSEnF7QT9-NK"
     ],
     "tracks": [
@@ -106,10 +106,7 @@ export const LISTENING: readonly ListeningAlbum[] = [
     "year": 2022,
     "coverSrc": "/music/docextract.jpg",
     "deezerAlbumId": 499297521,
-    "youtubePlaylistIds": [
-      "OLAK5uy_ldXybf6YM9V4AiuF3TCcFXYAIUrpcZsWs",
-      "PLD-_0yR9Hfm6R7tvp3AymUi13msimTvxF"
-    ],
+    "youtubePlaylistIds": [],
     "tracks": [
       {
         "index": 0,
@@ -272,10 +269,7 @@ export const LISTENING: readonly ListeningAlbum[] = [
     "year": 2021,
     "coverSrc": "/music/cgi-philippines.jpg",
     "deezerAlbumId": 272247412,
-    "youtubePlaylistIds": [
-      "PLJYGbB94Fgqw",
-      "PLC9mhCgDNHj8"
-    ],
+    "youtubePlaylistIds": [],
     "tracks": [
       {
         "index": 0,
@@ -507,22 +501,21 @@ export const LISTENING: readonly ListeningAlbum[] = [
     "year": 2024,
     "coverSrc": "/music/nu-laguna.jpg",
     "deezerAlbumId": 870733732,
-    "youtubePlaylistIds": [
-      "PL4GPGyDsZ1bu7FGtFOf9SO8RG1NRh3O69",
-      "OLAK5uy_nU1AWxwD4OB0TdGIALStJA-GhHU3_EPT8"
-    ],
+    "youtubePlaylistIds": [],
     "tracks": [
       {
         "index": 0,
         "number": 1,
         "title": "Journey of a Lifetime ~ Frieren Main Theme",
-        "durationSec": 204
+        "durationSec": 204,
+        "youtubeVideoId": "wJ8onQryXRY"
       },
       {
         "index": 1,
         "number": 2,
         "title": "The End of One Journey",
-        "durationSec": 103
+        "durationSec": 103,
+        "youtubeVideoId": "nrUmXxqf4hE"
       },
       {
         "index": 2,
@@ -534,37 +527,43 @@ export const LISTENING: readonly ListeningAlbum[] = [
         "index": 3,
         "number": 4,
         "title": "A Well-Earned Celebration",
-        "durationSec": 134
+        "durationSec": 134,
+        "youtubeVideoId": "FrZNk-eG0mM"
       },
       {
         "index": 4,
         "number": 5,
         "title": "For 1000 Years",
-        "durationSec": 149
+        "durationSec": 149,
+        "youtubeVideoId": "-Dg0gJptVf4"
       },
       {
         "index": 5,
         "number": 6,
         "title": "One Last Adventure",
-        "durationSec": 149
+        "durationSec": 149,
+        "youtubeVideoId": "9cE_GM_Xxjo"
       },
       {
         "index": 6,
         "number": 7,
         "title": "Farewell, My Friend",
-        "durationSec": 126
+        "durationSec": 126,
+        "youtubeVideoId": "brwdyeC6uTk"
       },
       {
         "index": 7,
         "number": 8,
         "title": "Departures",
-        "durationSec": 124
+        "durationSec": 124,
+        "youtubeVideoId": "Oym0smIhphE"
       },
       {
         "index": 8,
         "number": 9,
         "title": "Time Flows Ever Onward",
-        "durationSec": 138
+        "durationSec": 138,
+        "youtubeVideoId": "dotPonEUNvo"
       },
       {
         "index": 9,
@@ -594,13 +593,15 @@ export const LISTENING: readonly ListeningAlbum[] = [
         "index": 13,
         "number": 14,
         "title": "Grassy Turtles and Seed Rats",
-        "durationSec": 109
+        "durationSec": 109,
+        "youtubeVideoId": "m21COjRZZMY"
       },
       {
         "index": 14,
         "number": 15,
         "title": "Where the Blue-Moon Weed Grows",
-        "durationSec": 182
+        "durationSec": 182,
+        "youtubeVideoId": "OdAf7YClCdw"
       },
       {
         "index": 15,
@@ -678,7 +679,8 @@ export const LISTENING: readonly ListeningAlbum[] = [
         "index": 27,
         "number": 28,
         "title": "Fear Brought Me This Far",
-        "durationSec": 139
+        "durationSec": 139,
+        "youtubeVideoId": "1ujIzK_J6tE"
       },
       {
         "index": 28,
@@ -720,7 +722,8 @@ export const LISTENING: readonly ListeningAlbum[] = [
         "index": 34,
         "number": 35,
         "title": "Zoltraak",
-        "durationSec": 141
+        "durationSec": 141,
+        "youtubeVideoId": "zq2t3lC3ipg"
       },
       {
         "index": 35,

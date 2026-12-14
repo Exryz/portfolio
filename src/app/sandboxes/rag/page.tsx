@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft, Github } from "lucide-react";
 import { RagSandbox } from "@/components/RagSandbox";
+import { BackToWallLink } from "@/components/room/BackToWallLink";
 import { SandboxNowPlayingStrip } from "@/components/room/SandboxNowPlayingStrip";
 import { PROFILE } from "@/data/portfolio";
 import { PRESET_EVAL_QUERIES, runRagPipeline } from "@/lib/rag-engine";
@@ -23,8 +24,8 @@ export default function RagSandboxPage() {
       <header className="fixed top-0 right-0 left-0 z-30 border-b border-[var(--c-border)] bg-[var(--surface)]/92 backdrop-blur-md">
         <div className="wrap flex h-[68px] items-center justify-between gap-4">
           <div className="flex items-center gap-3.5">
-            <Link
-              href="/?record=helpdesk-agent"
+            <BackToWallLink
+              fallbackSlug="helpdesk-agent"
               className="btn-press flex items-center gap-2.5 text-sm font-medium text-[var(--ink)]"
             >
               <img
@@ -37,7 +38,7 @@ export default function RagSandboxPage() {
               <span className="font-display text-xl font-medium tracking-tight">
                 {PROFILE.handle}
               </span>
-            </Link>
+            </BackToWallLink>
             <span className="hidden text-[var(--muted)] sm:inline-block" aria-hidden="true">
               /
             </span>
@@ -47,13 +48,13 @@ export default function RagSandboxPage() {
           </div>
 
           <div className="flex items-center gap-2.5 sm:gap-3">
-            <Link
-              href="/?record=helpdesk-agent"
+            <BackToWallLink
+              fallbackSlug="helpdesk-agent"
               className="btn-press inline-flex h-9 items-center gap-1.5 rounded-lg border border-[var(--c-border)] bg-[var(--bg)] px-3.5 text-[13.5px] font-medium text-[var(--ink)] hover:border-[var(--fr-gold)]"
             >
               <ArrowLeft className="h-3.5 w-3.5 text-[var(--fr-gold)]" aria-hidden="true" />
               <span>Listening room</span>
-            </Link>
+            </BackToWallLink>
             <a
               href="https://github.com/Exryz/helpdesk-agent"
               target="_blank"
@@ -105,12 +106,12 @@ export default function RagSandboxPage() {
         <div className="wrap flex flex-wrap items-center justify-between gap-4 text-[13px] text-[var(--muted)]">
           <span>{PROFILE.handle} · RAG &amp; MCP Evaluation Sandbox</span>
           <div className="flex flex-wrap items-center gap-5">
-            <Link
-              href="/?record=helpdesk-agent"
+            <BackToWallLink
+              fallbackSlug="helpdesk-agent"
               className="transition-colors hover:text-[var(--ink)]"
             >
               Listening Wall
-            </Link>
+            </BackToWallLink>
             <Link
               href="/sandboxes/docextract"
               className="transition-colors hover:text-[var(--ink)]"

@@ -19,9 +19,9 @@ import { EXPERIENCE, type ExperienceEntry, type PortfolioProject } from "@/data/
 import { buildWallRecords, type RecordSlug } from "@/data/records";
 import { NowPlaying } from "./NowPlaying";
 import { RecordShelf } from "./RecordShelf";
+import { RoomAudioProvider, useOptionalRoomAudio, useRoomAudio } from "./RoomAudioProvider";
 import { RoomBackdrop } from "./RoomBackdrop";
 import { TopBar, type RoomTheme } from "./TopBar";
-import { useAlbumAudio } from "./useAlbumAudio";
 import { WallStage } from "./WallStage";
 import { WelcomeModal } from "./WelcomeModal";
 
@@ -47,6 +47,7 @@ function ListeningRoomInner({
 }: ListeningRoomProps) {
   const searchParams = useSearchParams();
   const prefersReducedMotion = useReducedMotion();
+  const room = useRoomAudio();
 
   const records = useMemo(
     () => buildWallRecords(projects, caseStudies, experiences),
@@ -56,18 +57,13 @@ function ListeningRoomInner({
   const fallbackSlug: RecordSlug = validSlugs[0] ?? "helpdesk-agent";
 
   const paramSlug = searchParams?.get("record") ?? null;
-  const initialSlug = isValidSlug(paramSlug, validSlugs)
-    ? paramSlug
-    : fallbackSlug;
 
-  const [mountedSlug, setMountedSlug] = useState<RecordSlug>(initialSlug);
   const [activeTrackIndex, setActiveTrackIndex] = useState(0);
-  const [userSpinPreference, setUserSpinPreference] = useState(false);
-  const [isWelcomeOpen, setIsWelcomeOpen] = useState(true);
   const [theme, setTheme] = useState<RoomTheme>("day");
   const [activeSection, setActiveSection] = useState<"wall" | "shelf">("wall");
   const [isShelfOpen, setIsShelfOpen] = useState(false);
 
+  const didInitSlugRef = useRef(false);
   const lastSyncedParamRef = useRef<string | null>(paramSlug);
   const closeTimerRef = useRef<number | null>(null);
   const rafOneRef = useRef<number | null>(null);
@@ -100,26 +96,34 @@ function ListeningRoomInner({
   }, [clearCloseTimer, clearOpenFrames]);
 
   useEffect(() => {
+    if (!didInitSlugRef.current) {
+      didInitSlugRef.current = true;
+      lastSyncedParamRef.current = paramSlug;
+      if (isValidSlug(paramSlug, validSlugs)) {
+        room.syncRecordFromUrl(paramSlug);
+      }
+      return;
+    }
     if (paramSlug === lastSyncedParamRef.current) return;
     lastSyncedParamRef.current = paramSlug;
     if (isValidSlug(paramSlug, validSlugs)) {
-      setMountedSlug(paramSlug);
+      room.syncRecordFromUrl(paramSlug);
       setActiveTrackIndex(0);
     }
-  }, [paramSlug, validSlugs]);
+  }, [paramSlug, room, validSlugs]);
 
   useEffect(() => {
     const onPopState = () => {
       const nextParam = new URLSearchParams(window.location.search).get("record");
       lastSyncedParamRef.current = nextParam;
       if (isValidSlug(nextParam, validSlugs)) {
-        setMountedSlug(nextParam);
+        room.syncRecordFromUrl(nextParam);
         setActiveTrackIndex(0);
       }
     };
     window.addEventListener("popstate", onPopState);
     return () => window.removeEventListener("popstate", onPopState);
-  }, [validSlugs]);
+  }, [room, validSlugs]);
 
   useEffect(() => {
     const preloadSrcs = [
@@ -167,83 +171,22 @@ function ListeningRoomInner({
   }, []);
 
   const activeIndex = useMemo(() => {
-    const idx = records.findIndex((r) => r.slug === mountedSlug);
+    const idx = records.findIndex((r) => r.slug === room.activeSlug);
     return idx >= 0 ? idx : 0;
-  }, [records, mountedSlug]);
+  }, [records, room.activeSlug]);
 
   const activeRecord = records[activeIndex] ?? records[0];
 
-  const audio = useAlbumAudio({
-    recordSlug: activeRecord?.slug ?? fallbackSlug,
-  });
-
-  const handleDropNeedleFromWelcome = useCallback(() => {
-    setIsWelcomeOpen(false);
-    setUserSpinPreference(true);
-    audio.playFromStart();
-  }, [audio]);
-
-  const handleBrowseQuietly = useCallback(() => {
-    setIsWelcomeOpen(false);
-  }, []);
-
-  const handleToggleMusic = useCallback(() => {
-    setIsWelcomeOpen(false);
-    if (!audio.isPlaying) {
-      setUserSpinPreference(true);
-      audio.togglePlay();
-    } else {
-      setUserSpinPreference(false);
-      audio.togglePlay();
-    }
-  }, [audio]);
-
-  const handleSelectSong = useCallback(
-    (idx: number) => {
-      setIsWelcomeOpen(false);
-      setUserSpinPreference(true);
-      audio.playSongAt(idx);
-    },
-    [audio],
-  );
-
-  const handleNextSong = useCallback(() => {
-    setIsWelcomeOpen(false);
-    setUserSpinPreference(true);
-    audio.nextSong();
-  }, [audio]);
-
-  const handlePrevSong = useCallback(() => {
-    setIsWelcomeOpen(false);
-    setUserSpinPreference(true);
-    audio.prevSong();
-  }, [audio]);
-
-  const handleToggleSpin = useCallback(() => {
-    setIsWelcomeOpen(false);
-    if (!userSpinPreference) {
-      setUserSpinPreference(true);
-      if (!audio.isPlaying) {
-        audio.togglePlay();
-      }
-    } else {
-      setUserSpinPreference(false);
-      audio.pauseAudio();
-    }
-  }, [audio, userSpinPreference]);
-
   const handleSelectRecord = useCallback(
     (slug: RecordSlug) => {
-      setIsWelcomeOpen(false);
-      setMountedSlug(slug);
+      room.selectRecord(slug);
       setActiveTrackIndex(0);
-      setUserSpinPreference(audio.isPlaying);
       lastSyncedParamRef.current = slug;
       if (typeof window !== "undefined") {
         window.history.replaceState(null, "", `/?record=${slug}`);
       }
     },
-    [audio.isPlaying],
+    [room],
   );
 
   const stepRecord = useCallback(
@@ -391,7 +334,7 @@ function ListeningRoomInner({
 
   if (!activeRecord) return null;
 
-  const isSpinning = userSpinPreference && !prefersReducedMotion;
+  const isSpinning = room.isSpinning && !prefersReducedMotion;
 
   return (
     <MotionConfig reducedMotion="user">
@@ -413,52 +356,44 @@ function ListeningRoomInner({
 
         <WallStage
           record={activeRecord}
-          album={audio.album}
-          currentSong={audio.currentSong}
-          songIndex={audio.songIndex}
-          isMusicPlaying={audio.isPlaying}
-          isMuted={audio.isMuted}
-          volume={audio.volume}
+          album={room.album}
+          currentSong={room.currentSong}
+          songIndex={room.songIndex}
+          isMusicPlaying={room.isPlaying}
+          isMuted={room.isMuted}
+          volume={room.volume}
           isSpinning={isSpinning}
           activeTrackIndex={activeTrackIndex}
-          onToggleSpin={handleToggleSpin}
-          onToggleMusic={handleToggleMusic}
-          onPrevSong={handlePrevSong}
-          onNextSong={handleNextSong}
-          onChangeVolume={audio.setVolume}
+          onToggleSpin={room.toggleSpin}
+          onToggleMusic={room.toggleMusic}
+          onPrevSong={room.prevSong}
+          onNextSong={room.nextSong}
+          onChangeVolume={room.setVolume}
           onNavigateHash={openShelf}
         />
 
         <NowPlaying
           record={activeRecord}
-          album={audio.album}
-          songIndex={audio.songIndex}
-          currentSong={audio.currentSong}
-          isMusicPlaying={audio.isPlaying}
-          isMuted={audio.isMuted}
-          volume={audio.volume}
-          currentTime={audio.currentTime}
-          duration={audio.duration}
+          album={room.album}
+          songIndex={room.songIndex}
+          currentSong={room.currentSong}
+          isMusicPlaying={room.isPlaying}
+          isMuted={room.isMuted}
+          volume={room.volume}
+          currentTime={room.currentTime}
+          duration={room.duration}
           activeTrackIndex={activeTrackIndex}
-          onToggleMusic={handleToggleMusic}
-          onPrevSong={handlePrevSong}
-          onNextSong={handleNextSong}
-          onSelectSong={handleSelectSong}
-          onToggleMute={audio.toggleMute}
-          onChangeVolume={audio.setVolume}
-          onSeekFraction={audio.seekToFraction}
+          onToggleMusic={room.toggleMusic}
+          onPrevSong={room.prevSong}
+          onNextSong={room.nextSong}
+          onSelectSong={room.selectSong}
+          onToggleMute={room.toggleMute}
+          onChangeVolume={room.setVolume}
+          onSeekFraction={room.seekToFraction}
           onPrevProject={() => stepRecord(-1)}
           onNextProject={() => stepRecord(1)}
           onSelectTrack={setActiveTrackIndex}
         />
-
-        {/* In-viewport 200x200 YouTube container occluded cleanly behind RoomBackdrop (z-[1]) */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute right-2 bottom-2 z-0 h-[200px] w-[200px] overflow-hidden opacity-[0.01]"
-        >
-          <div id={audio.ytContainerId} className="h-full w-full" />
-        </div>
 
         <RecordShelf
           records={records}
@@ -488,11 +423,11 @@ function ListeningRoomInner({
         </div>
 
         <WelcomeModal
-          open={isWelcomeOpen}
+          open={room.isWelcomeOpen}
           record={activeRecord}
-          album={audio.album}
-          onDropNeedle={handleDropNeedleFromWelcome}
-          onBrowseQuietly={handleBrowseQuietly}
+          album={room.album}
+          onDropNeedle={room.dropNeedleFromWelcome}
+          onBrowseQuietly={room.browseQuietly}
         />
       </div>
 
@@ -574,10 +509,34 @@ function ListeningRoomFallback({
   );
 }
 
+function ListeningRoomShell(props: ListeningRoomProps) {
+  const existing = useOptionalRoomAudio();
+  const searchParams = useSearchParams();
+  if (existing) {
+    return <ListeningRoomInner {...props} />;
+  }
+  const records = buildWallRecords(
+    props.projects,
+    props.caseStudies,
+    props.experiences ?? EXPERIENCE,
+  );
+  const validSlugs = records.map((r) => r.slug);
+  const paramSlug = searchParams?.get("record") ?? null;
+  const initialSlug = isValidSlug(paramSlug, validSlugs)
+    ? paramSlug
+    : (validSlugs[0] ?? "helpdesk-agent");
+
+  return (
+    <RoomAudioProvider initialSlug={initialSlug}>
+      <ListeningRoomInner {...props} />
+    </RoomAudioProvider>
+  );
+}
+
 export function ListeningRoom(props: ListeningRoomProps) {
   return (
     <Suspense fallback={<ListeningRoomFallback {...props} />}>
-      <ListeningRoomInner {...props} />
+      <ListeningRoomShell {...props} />
     </Suspense>
   );
 }

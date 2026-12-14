@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, Github } from "lucide-react";
+import { BackToWallLink } from "@/components/room/BackToWallLink";
 import { BlueMoonWeed } from "@/components/room/BlueMoonWeed";
 import { PROFILE } from "@/data/portfolio";
 
@@ -9,8 +10,7 @@ export default function NotFound() {
       <header className="fixed top-0 right-0 left-0 z-30 border-b border-[var(--c-border)] bg-[var(--surface)]/92 backdrop-blur-md">
         <div className="wrap flex h-[68px] items-center justify-between gap-4">
           <div className="flex min-w-0 items-center gap-3.5">
-            <Link
-              href="/"
+            <BackToWallLink
               className="btn-press flex items-center gap-2.5 text-sm font-medium text-[var(--ink)]"
             >
               <img
@@ -23,7 +23,7 @@ export default function NotFound() {
               <span className="font-display text-xl font-medium tracking-tight">
                 {PROFILE.handle}
               </span>
-            </Link>
+            </BackToWallLink>
             <span className="hidden text-[var(--muted)] sm:inline-block" aria-hidden="true">
               /
             </span>
@@ -33,13 +33,12 @@ export default function NotFound() {
           </div>
 
           <div className="flex items-center gap-2.5">
-            <Link
-              href="/"
+            <BackToWallLink
               className="btn-press inline-flex h-9 items-center gap-1.5 rounded-lg border border-[var(--c-border)] bg-[var(--bg)] px-3.5 text-[13.5px] font-medium text-[var(--ink)] hover:border-[var(--fr-accent)]"
             >
               <ArrowLeft className="h-3.5 w-3.5 text-[var(--fr-accent)]" aria-hidden="true" />
               <span>Listening room</span>
-            </Link>
+            </BackToWallLink>
             <a
               href={PROFILE.githubUrl}
               target="_blank"
@@ -80,13 +79,12 @@ export default function NotFound() {
             </div>
 
             <div className="flex flex-wrap items-center gap-3 border-t border-[var(--c-border)] pt-4">
-              <Link
-                href="/"
+              <BackToWallLink
                 className="btn-press inline-flex h-10 items-center gap-1.5 rounded-lg bg-[var(--ink)] px-4 text-sm font-medium text-[var(--bg)] hover:opacity-90"
               >
                 <ArrowLeft className="h-4 w-4" aria-hidden="true" />
                 <span>Return to Listening Room</span>
-              </Link>
+              </BackToWallLink>
               <Link
                 href="/sandboxes/rag"
                 className="btn-press inline-flex h-10 items-center gap-1.5 rounded-lg border border-[var(--c-border)] bg-[var(--bg)] px-4 text-sm font-medium text-[var(--fr-accent)] hover:border-[var(--fr-accent)]"

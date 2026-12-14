@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Fraunces, Instrument_Sans, JetBrains_Mono } from "next/font/google";
 import type { ReactNode } from "react";
+import { GlobalNowPlayingDock } from "@/components/room/GlobalNowPlayingDock";
+import { RoomAudioProvider } from "@/components/room/RoomAudioProvider";
 import { SITE_NAME, SITE_URL } from "@/lib/site-config";
 import "./globals.css";
 
@@ -67,7 +69,10 @@ export default function RootLayout({
         >
           Skip to main content
         </a>
-        {children}
+        <RoomAudioProvider>
+          {children}
+          <GlobalNowPlayingDock />
+        </RoomAudioProvider>
       </body>
     </html>
   );
