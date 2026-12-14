@@ -79,6 +79,18 @@ describe("portfolio domain model", () => {
 });
 
 describe("HomePage", () => {
+  it("pairs About Me with the owner profile and keeps the GitHub shortcut", () => {
+    render(<HomePage />);
+
+    const trigger = screen.getByRole("button", { name: "About Me" });
+    const panel = document.getElementById(trigger.getAttribute("popovertarget")!);
+    expect(panel).toHaveAttribute("popover", "auto");
+    expect(panel).toHaveTextContent(PROFILE.name);
+    expect(panel).toHaveTextContent(PROFILE.role);
+    expect(screen.getByRole("link", { name: "GitHub profile" })).toHaveAttribute("href", PROFILE.githubUrl);
+    expect(screen.getByRole("button", { name: "Close About Me" })).toHaveAttribute("popovertargetaction", "hide");
+  });
+
   it("locks the shelf drawer initially and reveals benchmark and experience liner notes when toggled", () => {
     render(<HomePage />);
 
