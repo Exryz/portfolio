@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Disc3, Github } from "lucide-react";
 import { ArchitectureExplorer } from "@/components/ArchitectureExplorer";
+import { BackToWallLink } from "@/components/room/BackToWallLink";
 import { ProjectSleeve } from "@/components/room/ProjectSleeve";
 import {
   CASE_STUDIES,
@@ -64,8 +65,8 @@ export default async function ProjectCaseStudyPage({
       <header className="fixed top-0 right-0 left-0 z-30 border-b border-[var(--c-border)] bg-[var(--surface)]/92 backdrop-blur-md">
         <div className="wrap flex h-[68px] items-center justify-between gap-4">
           <div className="flex min-w-0 items-center gap-3.5">
-            <Link
-              href={`/?record=${study.slug}`}
+            <BackToWallLink
+              fallbackSlug={study.slug}
               className="btn-press flex items-center gap-2.5 text-sm font-medium text-[var(--ink)]"
             >
               <img
@@ -78,7 +79,7 @@ export default async function ProjectCaseStudyPage({
               <span className="font-display text-xl font-medium tracking-tight">
                 {PROFILE.handle}
               </span>
-            </Link>
+            </BackToWallLink>
             <span className="hidden text-[var(--muted)] sm:inline-block" aria-hidden="true">
               /
             </span>
@@ -97,13 +98,13 @@ export default async function ProjectCaseStudyPage({
               <Disc3 className="h-3.5 w-3.5 text-[var(--fr-accent)]" aria-hidden="true" />
               <span>Drop the needle</span>
             </Link>
-            <Link
-              href={`/?record=${study.slug}`}
+            <BackToWallLink
+              fallbackSlug={study.slug}
               className="btn-press inline-flex h-9 items-center gap-1.5 rounded-lg border border-[var(--c-border)] bg-[var(--bg)] px-3.5 text-[13.5px] font-medium text-[var(--ink)] hover:border-[var(--fr-gold)]"
             >
               <ArrowLeft className="h-3.5 w-3.5 text-[var(--fr-gold)]" aria-hidden="true" />
               <span>Back to the wall</span>
-            </Link>
+            </BackToWallLink>
             <a
               href={study.repoUrl}
               target="_blank"
@@ -412,12 +413,12 @@ export default async function ProjectCaseStudyPage({
             {PROFILE.handle} · {study.name} Liner Notes
           </span>
           <div className="flex flex-wrap items-center gap-5">
-            <Link
-              href={`/?record=${study.slug}`}
+            <BackToWallLink
+              fallbackSlug={study.slug}
               className="transition-colors hover:text-[var(--ink)]"
             >
               Listening Wall
-            </Link>
+            </BackToWallLink>
             <Link
               href="/sandboxes/rag"
               className="transition-colors hover:text-[var(--ink)]"

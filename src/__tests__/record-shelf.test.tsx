@@ -2,16 +2,21 @@ import "@testing-library/jest-dom/vitest";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import type { ComponentProps } from "react";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { GlobalNowPlayingDock } from "@/components/room/GlobalNowPlayingDock";
 import { ListeningRoom } from "@/components/room/ListeningRoom";
+import { RoomAudioProvider } from "@/components/room/RoomAudioProvider";
+import { SandboxNowPlayingStrip } from "@/components/room/SandboxNowPlayingStrip";
 import { CASE_STUDIES } from "@/data/case-studies";
 import { LISTENING } from "@/data/listening";
 import { EXPERIENCE, PROJECTS } from "@/data/portfolio";
 
 let currentSearch = "";
+let currentPathname = "/";
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ replace: vi.fn() }),
   useSearchParams: () => new URLSearchParams(currentSearch),
+  usePathname: () => currentPathname,
 }));
 
 vi.mock("next/image", () => ({
@@ -54,6 +59,7 @@ beforeAll(() => {
 
 beforeEach(() => {
   currentSearch = "";
+  currentPathname = "/";
   window.history.replaceState(null, "", "/");
 });
 
@@ -250,6 +256,85 @@ describe("RecordShelf & ListeningRoom interactions", () => {
 
     // Dropping the needle starts spinning and sets Lift tonearm needle
     fireEvent.click(screen.getByRole("button", { name: /Drop tonearm needle/i }));
+    expect(screen.getByRole("button", { name: /Lift tonearm needle/i })).toBeInTheDocument();
+  });
+
+  it("assigns verified playable YouTube video IDs to Frieren tracks and persists playback across routes", async () => {
+    const nuAlbum = LISTENING.find((a) => a.recordSlug === "nu-laguna");
+    expect(nuAlbum).toBeDefined();
+    expect(nuAlbum?.youtubePlaylistIds).toEqual([]);
+    expect(nuAlbum?.tracks[0]?.youtubeVideoId).toBe("wJ8onQryXRY");
+    expect(nuAlbum?.tracks[3]?.youtubeVideoId).toBe("FrZNk-eG0mM");
+
+    const ui = render(
+      <RoomAudioProvider>
+        <ListeningRoom
+          projects={PROJECTS}
+          caseStudies={CASE_STUDIES}
+          experiences={EXPERIENCE}
+        />
+        <GlobalNowPlayingDock />
+      </RoomAudioProvider>,
+    );
+
+    // Dock is hidden while on "/"
+    expect(
+      screen.queryByRole("complementary", { name: /Persistent music player/i }),
+    ).not.toBeInTheDocument();
+
+    const welcome = screen.getByRole("region", { name: /Listening room welcome/i });
+    fireEvent.click(within(welcome).getByRole("button", { name: /Drop the needle/i }));
+
+    await waitFor(() => {
+      expect(screen.queryByRole("region", { name: /Listening room welcome/i })).not.toBeInTheDocument();
+    });
+
+    const shelf = screen.getByRole("region", { name: /Record shelf/i });
+    fireEvent.click(within(shelf).getByRole("button", { name: /NU Laguna \(EX-05\)/i }));
+    expect(screen.getByText(/Now playing: NU Laguna/i)).toBeInTheDocument();
+
+    // Navigate to /sandboxes/rag while keeping RoomAudioProvider mounted
+    currentPathname = "/sandboxes/rag";
+    ui.rerender(
+      <RoomAudioProvider>
+        <SandboxNowPlayingStrip
+          slug="helpdesk-agent"
+          name="helpdesk-agent"
+          catalogNo="EX-01"
+        />
+        <GlobalNowPlayingDock />
+      </RoomAudioProvider>,
+    );
+
+    const dock = screen.getByRole("complementary", { name: /Persistent music player/i });
+    expect(dock).toBeInTheDocument();
+    expect(within(dock).getByText(/NU Laguna · Frieren OST/i)).toBeInTheDocument();
+    expect(within(dock).getByText(/01\/70 · Journey of a Lifetime/i)).toBeInTheDocument();
+    expect(within(dock).getByRole("button", { name: /^Pause music$/i })).toBeInTheDocument();
+    expect(
+      (within(dock).getByRole("slider", { name: /^Music volume$/i }) as HTMLInputElement).value,
+    ).toBe("25");
+    expect(screen.getByRole("link", { name: /Back to the wall/i })).toHaveAttribute(
+      "href",
+      "/?record=nu-laguna",
+    );
+
+    // Return to "/" and confirm welcome modal stays dismissed and Frieren stays active
+    currentPathname = "/";
+    currentSearch = "record=nu-laguna";
+    ui.rerender(
+      <RoomAudioProvider>
+        <ListeningRoom
+          projects={PROJECTS}
+          caseStudies={CASE_STUDIES}
+          experiences={EXPERIENCE}
+        />
+        <GlobalNowPlayingDock />
+      </RoomAudioProvider>,
+    );
+
+    expect(screen.queryByRole("region", { name: /Listening room welcome/i })).not.toBeInTheDocument();
+    expect(screen.getByText(/Now playing: NU Laguna/i)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Lift tonearm needle/i })).toBeInTheDocument();
   });
 });

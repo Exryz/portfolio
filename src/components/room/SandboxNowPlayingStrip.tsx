@@ -1,7 +1,11 @@
+"use client";
+
 import Link from "next/link";
 import { ArrowLeft, BookOpen } from "lucide-react";
 import type { CaseStudySlug } from "@/data/case-studies";
+import { BackToWallLink } from "./BackToWallLink";
 import { ProjectSleeve } from "./ProjectSleeve";
+import { useOptionalRoomAudio } from "./RoomAudioProvider";
 
 interface SandboxNowPlayingStripProps {
   slug: CaseStudySlug;
@@ -14,6 +18,9 @@ export function SandboxNowPlayingStrip({
   name,
   catalogNo,
 }: SandboxNowPlayingStripProps) {
+  const room = useOptionalRoomAudio();
+  const isSpinningSession = Boolean(room?.hasActivated && room.isPlaying);
+
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--c-border)] bg-[var(--surface)] px-3.5 py-2.5 shadow-xs">
       <div className="flex min-w-0 items-center gap-3">
@@ -40,8 +47,10 @@ export function SandboxNowPlayingStrip({
               {catalogNo}
             </span>
           </div>
-          <p className="font-mono-code text-[11px] text-[var(--muted)]">
-            Side B · Live sandbox
+          <p className="truncate font-mono-code text-[11px] text-[var(--muted)]">
+            {isSpinningSession && room
+              ? `Side B · Live sandbox · Playing: ${room.album.shortTitle} — ${room.currentSong.title}`
+              : "Side B · Live sandbox"}
           </p>
         </div>
       </div>
@@ -54,13 +63,13 @@ export function SandboxNowPlayingStrip({
           <BookOpen className="h-3.5 w-3.5 text-[var(--fr-accent)]" aria-hidden="true" />
           <span>Liner notes</span>
         </Link>
-        <Link
-          href={`/?record=${slug}`}
+        <BackToWallLink
+          fallbackSlug={slug}
           className="btn-press inline-flex h-8 items-center gap-1.5 rounded-lg bg-[var(--ink)] px-3 text-xs font-medium text-[var(--bg)] hover:opacity-90"
         >
           <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
           <span>Back to the wall</span>
-        </Link>
+        </BackToWallLink>
       </div>
     </div>
   );
