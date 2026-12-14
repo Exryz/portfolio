@@ -43,11 +43,11 @@ export function TopBar({
   return (
     <header className="pointer-events-none relative z-30 flex items-center justify-between gap-1 sm:gap-3 px-[clamp(16px,3.2vw,42px)] pt-[clamp(12px,2vh,22px)] md:absolute md:inset-x-0 md:top-0">
       {/* Left: Owner avatar, handle, GitHub link, and About Me */}
-      <div className="pointer-events-auto flex items-center gap-2 rounded-full border border-[var(--room-chrome-border)] bg-[var(--room-chrome-bg)] py-1 pr-3 pl-1 backdrop-blur-md">
+      <div className="pointer-events-auto flex items-center gap-1 min-[360px]:gap-2 rounded-full border border-[var(--room-chrome-border)] bg-[var(--room-chrome-bg)] py-1 pr-3 pl-1 backdrop-blur-md">
         <a
           href="#top"
           title="Exeryze — listening room"
-          className="flex items-center gap-2 rounded-full"
+          className="flex shrink-0 items-center gap-2 rounded-full"
         >
           <img
             src="/brand/logo.png"
@@ -125,7 +125,7 @@ export function TopBar({
               key={section}
               type="button"
               onClick={() => onScrollToSection(section)}
-              className={`btn-press relative cursor-pointer rounded-lg px-2 sm:px-3 py-1 text-[12px] font-semibold capitalize transition-colors ${
+              className={`btn-press relative cursor-pointer rounded-lg px-1 min-[360px]:px-2 sm:px-3 py-1 text-[12px] font-semibold capitalize transition-colors ${
                 isActive
                   ? "bg-[var(--wall-ink)] text-[var(--fr-bg)] shadow-xs"
                   : "text-[var(--wall-muted)] hover:text-[var(--wall-ink)]"
@@ -133,7 +133,7 @@ export function TopBar({
             >
               <span className="flex items-center gap-1.5">
                 {section === "wall" && (
-                  <Disc3 className="h-3 w-3" aria-hidden="true" />
+                  <Disc3 className="h-3 w-3 max-[360px]:hidden" aria-hidden="true" />
                 )}
                 <span>{section === "wall" ? "Wall" : "Shelf"}</span>
               </span>
