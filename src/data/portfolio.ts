@@ -46,6 +46,8 @@ export interface ExperienceEntry {
 
 export const PROFILE = {
   handle: "Exeryze",
+  name: "Paul Andrei Datinguinoo",
+  bio: "I build AI tools for IT support and document review. At CGI Philippines, I worked on a support chatbot and automated ticket lookups.",
   role: "AI/ML Engineer",
   headline: "Grounded RAG agents and verified Document AI pipelines.",
   subheadline:
