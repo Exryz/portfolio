@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Disc3, Github, Moon, Sun } from "lucide-react";
+import { Disc3, Github, Moon, Sun, X } from "lucide-react";
 import { PROFILE } from "@/data/portfolio";
 
 export type RoomTheme = "day" | "night";
@@ -41,13 +41,13 @@ export function TopBar({
   }, []);
 
   return (
-    <header className="pointer-events-none relative z-30 flex items-center justify-between gap-3 px-[clamp(16px,3.2vw,42px)] pt-[clamp(12px,2vh,22px)] md:absolute md:inset-x-0 md:top-0">
-      {/* Left: Owner avatar, handle, and GitHub link */}
-      <div className="pointer-events-auto flex items-center gap-2 rounded-full border border-[var(--room-chrome-border)] bg-[var(--room-chrome-bg)] py-1 pr-3 pl-1 backdrop-blur-md">
+    <header className="pointer-events-none relative z-30 flex items-center justify-between gap-1 sm:gap-3 px-[clamp(16px,3.2vw,42px)] pt-[clamp(12px,2vh,22px)] md:absolute md:inset-x-0 md:top-0">
+      {/* Left: Owner avatar, handle, GitHub link, and About Me */}
+      <div className="pointer-events-auto flex items-center gap-1 min-[360px]:gap-2 rounded-full border border-[var(--room-chrome-border)] bg-[var(--room-chrome-bg)] py-1 pr-3 pl-1 backdrop-blur-md">
         <a
           href="#top"
           title="Exeryze — listening room"
-          className="flex items-center gap-2 focus:outline-none"
+          className="flex shrink-0 items-center gap-2 rounded-full"
         >
           <img
             src="/brand/logo.png"
@@ -56,7 +56,7 @@ export function TopBar({
             height={28}
             className="h-7 w-7 rounded-full border border-[var(--room-chrome-border)] bg-white object-cover"
           />
-          <span className="font-display text-[15px] font-medium tracking-tight text-[var(--wall-ink)]">
+          <span className="hidden min-[420px]:inline font-display text-[15px] font-medium tracking-tight text-[var(--wall-ink)]">
             {PROFILE.handle}
           </span>
         </a>
@@ -76,7 +76,42 @@ export function TopBar({
           <Github className="h-3.5 w-3.5" aria-hidden="true" />
           <span className="hidden sm:inline">Exryz</span>
         </a>
+
+        <span aria-hidden="true" className="h-3.5 w-px bg-[var(--room-chrome-border)]" />
+        <button
+          type="button"
+          popoverTarget="room-about"
+          className="btn-press h-7 cursor-pointer whitespace-nowrap text-[12px] font-semibold text-[var(--wall-ink)]"
+        >
+          About Me
+        </button>
       </div>
+
+      <section
+        id="room-about"
+        popover="auto"
+        aria-labelledby="room-about-name"
+        className="pointer-events-auto fixed inset-auto top-[calc(clamp(12px,2vh,22px)+48px)] left-[clamp(16px,3.2vw,42px)] m-0 max-h-[calc(100dvh-86px)] w-[min(340px,100vw-32px)] overflow-auto rounded-2xl border border-[var(--room-chrome-border)] bg-[var(--fr-surface)] p-5 text-[var(--wall-ink)] shadow-xl"
+      >
+        <button
+          type="button"
+          popoverTarget="room-about"
+          popoverTargetAction="hide"
+          aria-label="Close About Me"
+          className="btn-press absolute top-3 right-3 grid size-8 cursor-pointer place-items-center rounded-full hover:bg-[var(--room-chrome-border)]"
+        >
+          <X className="size-4" aria-hidden="true" />
+        </button>
+        <p className="font-mono-code text-[11px] tracking-wider uppercase">{PROFILE.role}</p>
+        <h2 id="room-about-name" className="font-display mt-2 text-xl font-medium">
+          {PROFILE.name}
+        </h2>
+        <p className="mt-2 text-sm leading-relaxed text-[var(--wall-muted)]">{PROFILE.bio}</p>
+        <a href={PROFILE.githubUrl} target="_blank" rel="noreferrer" className="mt-4 inline-flex items-center gap-2 text-sm font-semibold hover:underline">
+          <Github className="size-4" aria-hidden="true" />
+          View my GitHub
+        </a>
+      </section>
 
       {/* Center: Wall | Shelf section toggle */}
       <nav
@@ -90,7 +125,7 @@ export function TopBar({
               key={section}
               type="button"
               onClick={() => onScrollToSection(section)}
-              className={`btn-press relative cursor-pointer rounded-lg px-3 py-1 text-[12px] font-semibold capitalize transition-colors ${
+              className={`btn-press relative cursor-pointer rounded-lg px-1 min-[360px]:px-2 sm:px-3 py-1 text-[12px] font-semibold capitalize transition-colors ${
                 isActive
                   ? "bg-[var(--wall-ink)] text-[var(--fr-bg)] shadow-xs"
                   : "text-[var(--wall-muted)] hover:text-[var(--wall-ink)]"
@@ -98,7 +133,7 @@ export function TopBar({
             >
               <span className="flex items-center gap-1.5">
                 {section === "wall" && (
-                  <Disc3 className="h-3 w-3" aria-hidden="true" />
+                  <Disc3 className="h-3 w-3 max-[360px]:hidden" aria-hidden="true" />
                 )}
                 <span>{section === "wall" ? "Wall" : "Shelf"}</span>
               </span>
